@@ -38,6 +38,68 @@ li{margin:6px 0}
 </head>
 <body>
 <header>
+    </style>
+</head>
+<body>
+  <header>
+    <div class="logo-container">
+      <img src="logo/logo.png" alt="Логотип" class="logo-img">
+      <h1 id="school-title">МБОУ СОШ №42 г. Тверь</h1>
+    </div>
+    <button id="refresh" title="Обновить">&#10227;</button>
+  </header>
+  <!-- ================= ВСТАВЛЯТЬ КОД НАЧИНАЯ ОТСЮДА ================= -->
+  <aside class="sidebar">
+    <div class="greeting-box">
+      <h2>Привет!<br>Что у тебя<br>сегодня?</h2>
+      <div class="timer-widget">
+        <div class="timer-circle">
+          <span class="timer-number">14</span>
+          <span class="timer-unit">Мин</span>
+        </div>
+        <p>Идёт 9-й урок<br>до звонка · в 15:50</p>
+      </div>
+      <div class="class-selector">
+        <button class="btn-class active">★ 6Б</button>
+        <button class="btn-class outline">Все классы</button>
+      </div>
+      <div class="next-lesson-info">
+        Понедельник у 6Б первый урок в 09:45 — История, каб. 303
+      </div>
+    </div>
+  </aside>
+  <main class="schedule-content">
+    <header class="page-header">
+      <h1>Мой день · 6Б</h1>
+      <div class="date-switcher">
+        <button class="btn-date active">Сегодня</button>
+        <button class="btn-date">Понедельник</button>
+      </div>
+    </header>
+    <div class="status-badge">
+      <span>★ Мой класс — откроется сразу</span>
+    </div>
+
+    <div class="alert-box">
+      Приходить к 09:45 — к 3-му уроку (обычно к 08:50)
+    </div>
+
+    <div id="lessons-list" class="lessons-container">
+      <!-- Уроки появятся здесь автоматически -->
+    </div>
+  </main>
+  <!-- ================= ...И ЗАКАНЧИВАЯ ЗДЕСЬ ================= -->
+
+  <nav id="tabs">
+    <button data-tab="schedule" class="active">Расписание</button>
+    <button data-tab="subs">Замены</button>
+    <button data-tab="bells">Звонки</button>
+    <button data-tab="teachers">Учителя</button>
+  </nav>
+  
+  <!-- Дальше твой JS код или подключение script.js -->
+</body>
+
 <div class="logo-container">
 <img src="logo/logo.png" alt="Логотип" class="logo-img">
 <h1 id="school-title">МБОУ СОШ №42 г. Тверь</h1>
