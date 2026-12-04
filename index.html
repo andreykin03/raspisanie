@@ -335,26 +335,36 @@
                     
                     timerEl.textContent = diffMins > 0 ? diffMins : 0;
                     textEl.innerHTML = `Идет ${currentPeriod.name}<br>до звонка в ${Math.floor(currentPeriod.end / 60)}:\${String(currentPeriod.end % 60).padStart(2,'0')}`;
-                } else {
-                    if (nextPeriod) {
-                        const startTime = new Date();
-                        startTime.setHours(Math.floor(nextPeriod.start / 60));
-                        startTime.setMinutes(nextPeriod.start % 60);
-                        const diffMs = startTime - now;
-                        const diffMins = Math.ceil(diffMs / 1000 / 60);
-                        
-                        timerEl.textContent = diffMins > 0 ? diffMins : 0;
-                        textEl.innerHTML = `Перемена<br>до начала ${nextPeriod.name} в ${Math.floor(nextPeriod.start / 60)}:\${String(nextPeriod.start % 60).padStart(2,'0')}`;
-                    } else {
-                        timerEl.textContent = "0";
-                        textEl.innerHTML = "Уроки окончены";
-                    }
-                }
+             } else {
+            if (nextPeriod) {
+                // Есть следующий урок — считаем время до него
+                const startTime = new Date();
+                startTime.setHours(Math.floor(nextPeriod.start / 60));
+                startTime.setMinutes(nextPeriod.start % 60);
+                
+                const diffMs = startTime - now;
+                const diffMins = Math.ceil(diffMs / 1000 / 60);
+
+                timerEl.textContent = diffMins > 0 ? diffMins : 0;
+                textEl.innerHTML = `Перемена<br>до начала ${nextPeriod.name} в ${Math.floor(nextPeriod.start / 60)}:\${String(nextPeriod.start % 60).padStart(2, '0')}`;
             } else {
-                timerEl.textContent = "0";
-                textEl.innerHTML = "Вне учебного времени";
+                // Следующего урока нет. Проверяем, был ли вообще какой-то урок сегодня
+                // Предполагаем, что переменная currentPeriod существует. 
+                // Если currentPeriod === undefined, значит, уроков сегодня не было вообще.
+                
+                if (currentPeriod) {
+                    // Уроки были, но закончились
+                    timerEl.textContent = "0";
+                    textEl.innerHTML = "Уроки окончены";
+                } else {
+                    // Уроков сегодня не было вообще (расписание пустое)
+                    timerEl.textContent = "0";
+                    textEl.innerHTML = "Вне учебного времени";
+                }
             }
         }
+
+
 
         // ================= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =================
         function setDateType(type) {
