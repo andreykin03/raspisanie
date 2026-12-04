@@ -42,6 +42,9 @@
     .btn-date.active { background: var(--ac); color: #fff; border-color: var(--ac); }
 
     .status-badge { background: #f8f9fa; color: #495057; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dee2e6; }
+    
+    /* Стили для ошибок */
+    .error-box { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border: 1px solid #f5c6cb; margin-top: 20px; }
     .alert-box { background: #fff3cd; padding: 12px; border-radius: 10px; font-size: 0.9rem; color: #856404; border-left: 4px solid #ffc107; }
 
     .lessons-container { display: flex; flex-direction: column; gap: 12px; }
@@ -116,6 +119,9 @@
         Приходить к 09:45 — к 3-му уроку (обычно к 08:50)
       </div>
 
+      <!-- Сюда будет выводиться ошибка, если что-то не так -->
+      <div id="error-display"></div>
+
       <div id="lessons-list" class="lessons-container">
         <!-- Контент вкладок появится здесь -->
       </div>
@@ -132,10 +138,12 @@
   <script>
     /* ====== НАСТРОЙКИ ====== */
     const CONFIG = {
-      // Вставь сюда ID своей таблицы (из ссылки между /d/ и /edit)
+      // !!! ВСТАВЬ СЮДА СВОЙ ID ТАБЛИЦЫ !!!
+      // Он находится в ссылке между /d/ и /edit
       SHEET_ID: '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4', 
+      
       SHEETS: { 
-        schedule: 'Расписание', 
+        schedule: 'Расписание', // Название листа в таблице (внизу экрана)
         subs: 'Замены', 
         bells: 'Звонки' 
       },
@@ -172,13 +180,13 @@
           '/gviz/tq?tqx=out:json;responseHandler:' + cb +
           '&headers=1&sheet=' + encodeURIComponent(name) + '&_=' + Date.now();
         const s = document.createElement('script');
-        const fail = () => { cleanup(); reject(new Error('Нет связи с Google')); };
+        const fail = () => { cleanup(); reject(new Error('Нет связи с Google или неверный ID')); };
         const cleanup = () => { clearTimeout(timer); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); };
         const timer = setTimeout(fail, 15000);
         window[cb] = json => {
           cleanup();
           try {
-            if (json.status !== 'ok') throw new Error('Ошибка доступа к таблице');
+            if (json.status !== 'ok') throw new Error('Ошибка доступа к таблице (проверьте доступ "Читатель")');
             const cols = json.table.cols.map(c => (c.label || '').trim());
             const rows = json.table.rows.map(r => {
               const row = {};
@@ -198,7 +206,7 @@
       const saved = JSON.parse(localStorage.getItem('data') || 'null');
       if (!force && saved && Date.now() - saved.t < CONFIG.CACHE_MINUTES * 60 * 1000) {
         DATA = saved.d;
-        render(); // Перерисовываем после загрузки из кэша
+        render();
         return;
       }
       try {
@@ -209,10 +217,21 @@
         ]);
         DATA = { schedule, subs, bells };
         localStorage.setItem('data', JSON.stringify({ d: DATA, t: Date.now() }));
-        render(); // Перерисовываем после загрузки с сервера
+        render();
       } catch (e) {
         console.error('Ошибка загрузки данных:', e);
-        \$('#lessons-list').innerHTML = '<p style="color:red">Ошибка загрузки данных. Проверьте консоль.</p>';
+        // Выводим ошибку прямо на экран, чтобы ты её видел
+        \$('#error-display').innerHTML = `
+          <div class="error-box">
+            <strong>Ошибка загрузки данных!</strong><br>
+            Возможные причины:<br>
+            1. Неверный ID таблицы в коде (строка SHEET_ID).<br>
+            2. Таблица не открыта для общего доступа (нужно "Читатель").<br>
+            3. Названия колонок в таблице не совпадают с кодом.<br>
+            <br>
+            <small>Подробности смотри в консоли браузера (F12 -> Console)</small>
+          </div>
+        `;
       }
     }
 
@@ -248,7 +267,7 @@
           state.klass = newKlass;
           localStorage.setItem('klass', newKlass);
           \$('#page-title').textContent = `Мой день · \${newKlass}`;
-          render(); // Перерисовываем контент
+          render();
         });
       });
     }
@@ -260,9 +279,8 @@
         '" data-day="' + i + '">' + d + '</button>').join('') + '</div>';
     }
 
-    /* ---------- ОТРИСОВКА КОНТЕНТА (ГЛАВНАЯ ЛОГИКА) ---------- */
+    /* ---------- ОТРИСОВКА КОНТЕНТА ---------- */
     
-    // 1. Расписание (для выбранного класса)
     function renderSchedule() {
       if (!state.klass) return;
       
@@ -292,7 +310,6 @@
           : '');
     }
 
-    // 2. Замены (общий список)
     function renderSubs() {
       const today = todayStr();
       const subs = DATA.subs.filter(r => r['Дата'] == today);
@@ -302,7 +319,6 @@
         : '<p>На сегодня замен нет.</p>';
     }
 
-    // 3. Звонки
     function renderBells() {
       const bells = DATA.bells;
       const target = \$('#lessons-list');
@@ -315,28 +331,25 @@
         '</tbody></table>';
     }
 
-    // 4. Учителя (заглушка)
     function renderTeachers() {
       \$('#lessons-list').innerHTML = '<p>Раздел "Учителя" в разработке. Здесь будет список педагогов.</p>';
     }
 
     function render() {
       renderClassGrid();
-    
+      
       const tab = state.tab;
       if (tab === 'schedule') renderSchedule();
       else if (tab === 'subs') renderSubs();
       else if (tab === 'bells') renderBells();
       else if (tab === 'teachers') renderTeachers();
-
-      // Обновление активной вкладки
-      document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
-      document.querySelector(`#tabs button[data-tab="\${tab}"]`).classList.add('active');
     }
 
     // Инициализация
-    document.querySelectorAll('#tabs button').forEach(btn => {
+    document.querySelectorAll('nav#tabs button').forEach(btn => {
       btn.addEventListener('click', () => {
+        document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         state.tab = btn.dataset.tab;
         render();
       });
@@ -344,7 +357,8 @@
 
     document.getElementById('refresh').addEventListener('click', () => loadData(true));
 
-    loadData(false);
+    // Запуск
+    loadData();
   </script>
 </body>
 </html>
