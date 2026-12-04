@@ -5,63 +5,310 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Расписание МБОУ СОШ №42</title>
   <style>
-    :root { --ac: #1a73e8; --bg: #f5f6fa; --dark-blue: #1a2b4a; --text-white: #ffffff; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: #222; }
+    :root {
+      --ac: #1a73e8;
+      --bg: #f5f6fa;
+      --dark-blue: #1a2b4a;
+      --text-white: #ffffff;
+      --border-radius: 12px;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #222;
+      line-height: 1.5;
+    }
     
-    .layout-wrapper { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
-    
-    header { position: sticky; top: 0; background: var(--dark-blue); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; grid-column: 1 / -1; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    .logo-container { display: flex; align-items: center; gap: 10px; }
-    .logo-img { height: 40px; width: auto; border-radius: 8px; background: rgba(255,255,255,0.2); padding: 4px; }
-    h1#school-title { font-size: 1.1rem; margin: 0; font-weight: 500; }
-    #refresh { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; padding: 0 6px; transition: opacity 0.2s; }
-    #refresh:hover { opacity: 0.8; }
+    .layout-wrapper {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
 
-    .site-description { grid-column: 1 / -1; padding: 10px 20px; color: #555; font-size: 0.9rem; line-height: 1.4; background-color: #ffffff; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 20px; }
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--dark-blue);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      grid-column: 1 / -1;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-radius: var(--border-radius);
+      margin-bottom: 20px;
+    }
 
-    .sidebar { background: var(--dark-blue); color: var(--text-white); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 24px; height: fit-content; }
-    .greeting-box h2 { margin: 0 0 16px 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
-    .timer-widget { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; text-align: center; }
-    .timer-circle { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 8px; }
-    .timer-number { font-size: 1.2rem; font-weight: bold; }
-    .timer-unit { font-size: 0.7rem; opacity: 0.9; }
-    .timer-widget p { margin: 0; font-size: 0.8rem; opacity: 0.9; }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .class-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
-    .class-btn { background: rgba(255,255,255,0.15); color: #fff; border: none; padding: 8px 4px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
-    .class-btn:hover { background: rgba(255,255,255,0.3); transform: translateY(-1px); }
-    .class-btn.active { background: #fff; color: var(--dark-blue); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .logo-img {
+      height: 40px;
+      width: auto;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px;
+    }
 
-    .next-lesson-info { font-size: 0.8rem; opacity: 0.8; line-height: 1.3; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; }
+    h1#school-title {
+      font-size: 1.1rem;
+      margin: 0;
+      font-weight: 500;
+    }
 
-    .schedule-content { display: flex; flex-direction: column; gap: 16px; }
-    .page-header { display: flex; justify-content: space-between; align-items: center; }
-    .page-header h1 { margin: 0; font-size: 1.4rem; }
-    .date-switcher { display: flex; gap: 8px; }
-    .btn-date { padding: 6px 12px; border: 1px solid #ddd; background: #fff; border-radius: 20px; cursor: pointer; font-size: 0.85rem; }
-    .btn-date.active { background: var(--ac); color: #fff; border-color: var(--ac); }
+    #refresh {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0 6px;
+      transition: opacity 0.2s;
+    }
 
-    .status-badge { background: #f8f9fa; color: #495057; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dee2e6; }
-    
-    /* Стили для ошибок */
-    .error-box { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border: 1px solid #f5c6cb; margin-top: 20px; }
-    .alert-box { background: #fff3cd; padding: 12px; border-radius: 10px; font-size: 0.9rem; color: #856404; border-left: 4px solid #ffc107; }
+    #refresh:hover {
+      opacity: 0.8;
+    }
 
-    .lessons-container { display: flex; flex-direction: column; gap: 12px; }
-    .lesson-card { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
-    .lesson-info { display: flex; flex-direction: column; }
-    .lesson-num { font-weight: bold; color: var(--ac); font-size: 0.9rem; }
-    .lesson-time { font-size: 0.85rem; color: #888; }
-    .lesson-subject { font-weight: 600; margin-top: 4px; }
-    .lesson-room { font-size: 0.85rem; color: #666; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+    .site-description {
+      grid-column: 1 / -1;
+      padding: 10px 20px;
+      color: #555;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      background-color: #ffffff;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
 
-    nav#tabs { position: sticky; top: 60px; display: flex; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 12px; padding: 8px; gap: 8px; margin-bottom: 16px; }
-    nav#tabs button { padding: 8px 16px; border: none; background: none; cursor: pointer; font-size: 0.9rem; color: #666; border-radius: 8px; }
-    nav#tabs button.active { background: var(--dark-blue); color: #fff; }
+    /* Sidebar Styles */
+    .sidebar {
+      background: var(--dark-blue);
+      color: var(--text-white);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      height: fit-content;
+    }
 
-    .loader { text-align: center; padding: 40px; color: #666; }
-    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--ac); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .greeting-box h2 {
+      margin: 0 0 16px 0;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .timer-widget {
+      background: rgba(255,255,255,0.1);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .timer-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+    }
+
+    .timer-number {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .timer-unit {
+      font-size: 0.7rem;
+      opacity: 0.9;
+    }
+
+    .timer-widget p {
+      margin: 0;
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .class-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .class-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-1px);
+    }
+
+    .class-btn.active {
+      background: #fff;
+      color: var(--dark-blue);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .next-lesson-info {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      line-height: 1.3;
+      margin-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 12px;
+    }
+
+    /* Schedule Content Styles */
+    .schedule-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .date-switcher {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-date {
+      padding: 6px 12px;
+      border: 1px solid #ddd;
+      background: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-date.active {
+      background: var(--ac);
+      color: #fff;
+      border-color: var(--ac);
+    }
+
+    .status-badge {
+      background: #f8f9fa;
+      color: #495057;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dee2e6;
+    }
+
+    /* Error Box */
+    .error-box {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #f5c6cb;
+      margin-top: 20px;
+    }
+
+    /* Loading State */
+    .loading-state {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    /* Table Styles */
+    .schedule-table {
+      width: 100%;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      border: 1px solid #e9ecef;
+    }
+
+    .schedule-table th {
+      background: var(--dark-blue);
+      color: #fff;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .schedule-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f1f1f1;
+    }
+
+    .schedule-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .lesson-cell {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .room-cell {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .teacher-cell {
+      color: #555;
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .layout-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        order: -1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -69,229 +316,226 @@
   <div class="layout-wrapper">
     <header>
       <div class="logo-container">
-        <div class="logo-img" style="display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.2rem;">42</div>
+        <!-- Placeholder for logo, replace src with actual image path -->
+        <div class="logo-img" style="display:flex; align-items:center; justify-content:center; font-weight:bold;">Ш</div>
         <h1 id="school-title">МБОУ СОШ №42 г. Твери</h1>
       </div>
-      <button id="refresh" onclick="loadSchedule()" title="Обновить">↻</button>
+      <button id="refresh" onclick="loadSchedule()" title="Обновить расписание">&#8635;</button>
     </header>
 
     <div class="site-description">
       Расписание классов, изменения и сетка учителей МБОУ СОШ №42 г. Твери.
     </div>
 
-    <!-- Сайдбар -->
+    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="greeting-box">
         <h2>Привет!</h2>
         <div class="timer-widget">
           <div class="timer-circle">
-            <span class="timer-number" id="timer-min">14</span>
-            <span class="timer-unit">Мин</span>
+            <span class="timer-number" id="minutes">14</span>
+            <span class="timer-unit">мин</span>
           </div>
-          <p id="timer-status">Идёт 9-й урок<br>до звонка · в 15:50</p>
+          <p>Идет 3-й урок<br>до звонка в 15:50</p>
         </div>
-        <p class="next-lesson-info">Выберите класс выше, чтобы увидеть расписание.</p>
+        <p class="next-lesson-info">
+          Выберите класс выше, чтобы увидеть расписание.
+        </p>
       </div>
 
       <div class="class-grid" id="class-buttons">
-        <!-- Кнопки классов будут здесь -->
+        <!-- Buttons will be generated by JS -->
       </div>
     </aside>
 
-    <!-- Основной контент -->
+    <!-- Main Content -->
     <main class="schedule-content">
-      <nav id="tabs">
-        <button class="active" onclick="switchTab('schedule')">Расписание</button>
-        <button onclick="switchTab('replacements')">Замены</button>
-        <button onclick="switchTab('calls')">Звонки</button>
-        <button onclick="switchTab('teachers')">Учителя</button>
-      </nav>
-
-      <div id="schedule-view">
-        <div class="page-header">
-          <h1 id="view-title">Мой день · 6Б</h1>
-          <div class="date-switcher">
-            <button class="btn-date active" onclick="setDate('today')">Сегодня</button>
-            <button class="btn-date" onclick="setDate('monday')">Понедельник</button>
-          </div>
-        </div>
-        <div class="status-badge">
-          <span style="color:var(--ac)">●</span> Мой класс — откроется сразу
-        </div>
-        <div class="alert-box">
-          Приходить к 09:45 — к 3-му уроку (обычно к 08:50)
-        </div>
-        <div class="lessons-container" id="lessons-list">
-          <div class="loader"><div class="spinner"></div><p>Загрузка расписания...</p></div>
+      <div class="page-header">
+        <h1 id="current-class-display">Мой день • 6Б</h1>
+        <div class="date-switcher">
+          <button class="btn-date active" onclick="setDate('today')">Сегодня</button>
+          <button class="btn-date" onclick="setDate('monday')">Понедельник</button>
         </div>
       </div>
 
-      <div id="replacements-view" style="display:none;">
-        <h2>Замены</h2>
-        <p>Данные о заменах загружаются...</p>
+      <div class="status-badge">
+        <span style="display:inline-block; width:10px; height:10px; background:green; border-radius:50%; margin-right:6px;"></span>
+        Данные загружены из Google Таблиц
       </div>
-      <div id="calls-view" style="display:none;">
-        <h2>Звонки</h2>
-        <p>Расписание звонков...</p>
-      </div>
-      <div id="teachers-view" style="display:none;">
-        <h2>Учителя</h2>
-        <p>Список учителей...</p>
+
+      <div id="schedule-container">
+        <div class="loading-state">Загрузка расписания...</div>
       </div>
     </main>
   </div>
 
   <script>
     // ================= НАСТРОЙКИ =================
-    // ВСТАВЬТЕ СЮДА ВАШ ID ТАБЛИЦЫ
-    const SHEET_ID = '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4'; 
-    const SHEET_NAME = 'Расписание'; // Имя вкладки в таблице
-    // =============================================
-
-    let allClasses = ;
+    // ВСТАВЬТЕ СЮДА ID ВАШЕЙ GOOGLE ТАБЛИЦЫ
+    // Как найти ID: откройте таблицу в браузере, в адресной строке между /d/ и /edit находится ID
+    const spreadsheetId = '1B_x...ваш_id...x9Z'; 
+    
+    const gsheetUrl = `https://spreadsheets.google.com/feeds/list/\${spreadsheetId}/od6/public/values?alt=json`;
+    
+    let scheduleData = ;
     let currentClass = '6Б';
-    let currentDate = new Date();
+    let currentDateType = 'today'; // 'today' or 'monday'
 
-    // Инициализация
+    // Инициализация при загрузке
     document.addEventListener('DOMContentLoaded', () => {
-      initClassButtons();
       loadSchedule();
+      updateTimer();
+      setInterval(updateTimer, 60000); // Обновлять таймер каждую минуту
     });
 
-    // 1. Генерация кнопок классов
-    function initClassButtons() {
-      const container = document.getElementById('class-buttons');
-      // Примерный список классов. Лучше брать из таблицы, но для старта сделаем вручную
-      const classes = ['5А', '5Б', '6А', '6Б', '7А', '7Б', '8А', '8Б', '9А', '9Б', '10А', '11А'];
-      
-      classes.forEach(cls => {
-        const btn = document.createElement('button');
-        btn.className = 'class-btn';
-        btn.textContent = cls;
-        btn.onclick = () => selectClass(cls);
-        if (cls === currentClass) btn.classList.add('active');
-        container.appendChild(btn);
-      });
-    }
-
-    function selectClass(cls) {
-      currentClass = cls;
-      document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
-      loadSchedule();
-    }
-
-    // 2. Загрузка данных из Google Sheets
     async function loadSchedule() {
-      const listEl = document.getElementById('lessons-list');
-      listEl.innerHTML = '<div class="loader"><div class="spinner"></div><p>Загрузка данных...</p></div>';
+      const container = document.getElementById('schedule-container');
+      container.innerHTML = '<div class="loading-state">Загрузка данных...</div>';
 
       try {
-        // Формируем URL для публичного доступа к CSV
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${SHEET_NAME}`;
+        const response = await fetch(gsheetUrl);
         
-        const response = await fetch(url);
-        
-        if (!response.ok) throw new Error('Не удалось получить данные от Google Sheets. Проверьте ID таблицы и доступ.');
-        
-        const text = await response.text();
-        const rows = text.split('\n').slice(1); // Пропускаем заголовок
-        
-        const lessons = ;
-        
-        rows.forEach(row => {
-          if (!row.trim()) return;
-          const cols = row.split(',');
-          // Ожидаемый формат CSV: Класс,День,Номер,Время,Предмет,Кабинет,Учитель
-          if (cols.length >= 7) {
-            const lesson = {
-              class: cols.trim(),
-              day: cols.trim(), [1](https://htmlacademy.ru/blog/js/unexpected-token)
-              num: cols.trim(), [2](https://www.yaklass.ru/SchoolProfile/6562e146-9678-4201-82fd-5b42e37395ef)
-              time: cols.trim(), [3](https://archiveofourown.org/)
-              subject: cols.trim(), [4](https://thecode.media/uncaughtsyntaxerror-unexpected-token/)
-              room: cols.trim(), [5](https://tver-edun.ru/ob-organizatsii/regionalnye-organizatsii/shkoly/37-mbou-sosh-42/)
-              teacher: cols.trim() [6](https://gitverse.ru/)
-            };
-            lessons.push(lesson);
-          }
-        });
+        if (!response.ok) {
+          throw new Error('Не удалось получить данные из таблицы. Проверьте ID таблицы и права доступа (таблица должна быть "Доступно всем в интернете").');
+        }
 
-        renderLessons(lessons);
+        const json = await response.json();
+        scheduleData = json.feed.entry.map(entry => ({
+          date: entry.gsx$дата.$t,
+          class: entry.gsx$класс.$t,
+          lessonNum: entry.gsx$урок.$t,
+          subject: entry.gsx$предмет.$t,
+          room: entry.gsx$кабинет.$t,
+          teacher: entry.gsx$учитель.$t,
+          comment: entry.gsx$комментарий.$t
+        }));
 
+        renderClasses();
+        renderSchedule();
+        
       } catch (error) {
         console.error(error);
-        listEl.innerHTML = `
+        container.innerHTML = `
           <div class="error-box">
-            <strong>Ошибка загрузки:</strong> \${error.message}<br>
-            <small>1. Проверьте, что в переменной SHEET_ID указан правильный ID.<br>
-            2. Убедитесь, что таблица доступна для "Всех, у кого есть ссылка" (роль Читатель).</small>
+            <strong>Ошибка загрузки:</strong> \${error.message}<br><br>
+            <small>Проверьте консоль браузера (F12) и убедитесь, что ID таблицы указан верно, а сама таблица опубликована в интернете.</small>
           </div>
         `;
       }
     }
 
-    // 3. Отрисовка уроков
-    function renderLessons(lessons) {
-      const listEl = document.getElementById('lessons-list');
-      const todayDay = currentDate.getDay(); // 0=Вс, 1=Пн...
-      const dayNames = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-      const currentDayName = dayNames[todayDay];
+    function renderClasses() {
+      const container = document.getElementById('class-buttons');
+      const uniqueClasses = [...new Set(scheduleData.map(item => item.class))].sort();
       
-      document.getElementById('view-title').textContent = `Мой день · \${currentClass}`;
-
-      const filtered = lessons.filter(l => l.class === currentClass && l.day === currentDayName);
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="alert-box">На сегодня нет уроков для этого класса (или данные не совпадают с таблицей).</div>';
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(l => `
-        <div class="lesson-card">
-          <div class="lesson-info">
-            <div class="lesson-num">Урок \${l.num}</div>
-            <div class="lesson-time">\${l.time}</div>
-            <div class="lesson-subject">\${l.subject}</div>
-            <div class="lesson-room">Кабинет \${l.room}</div>
-          </div>
-          <div style="text-align:right; color:#888; font-size:0.8rem;">
-            \${l.teacher}
-          </div>
-        </div>
+      container.innerHTML = uniqueClasses.map(cls => `
+        <button class="class-btn \${cls === currentClass ? 'active' : ''}" 
+                onclick="selectClass('\${cls}')">
+          \${cls}
+        </button>
       `).join('');
     }
 
-    // Переключение вкладок
-    function switchTab(tab) {
-      document.querySelectorAll('#schedule-view, #replacements-view, #calls-view, #teachers-view').forEach(el => el.style.display = 'none');
-      document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
+    function selectClass(cls) {
+      currentClass = cls;
+      document.getElementById('current-class-display').textContent = `Мой день • \${cls}`;
       
-      if (tab === 'schedule') {
-        document.getElementById('schedule-view').style.display = 'block';
-        event.target.classList.add('active');
-      } else if (tab === 'replacements') {
-        document.getElementById('replacements-view').style.display = 'block';
-        event.target.classList.add('active');
-      } else if (tab === 'calls') {
-        document.getElementById('calls-view').style.display = 'block';
-        event.target.classList.add('active');
-      } else if (tab === 'teachers') {
-        document.getElementById('teachers-view').style.display = 'block';
-        event.target.classList.add('active');
-      }
+      const buttons = document.querySelectorAll('.class-btn');
+      buttons.forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === cls);
+      });
+      
+      renderSchedule();
     }
 
     function setDate(type) {
-      if (type === 'today') {
-        currentDate = new Date();
-      } else if (type === 'monday') {
-        const now = new Date();
-        const day = now.getDay();
-        const diff = day <= 1 ? 1 - day : 8 - day;
-        currentDate = new Date(now.getDate() + diff);
+      currentDateType = type;
+      const buttons = document.querySelectorAll('.btn-date');
+      buttons.forEach(btn => {
+        const isActive = btn.textContent.toLowerCase().includes(type === 'today' ? 'сегодня' : 'понедельник');
+        btn.classList.toggle('active', isActive);
+      });
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const container = document.getElementById('schedule-container');
+      
+      // Фильтрация данных
+      const today = new Date();
+      const targetDate = currentDateType === 'today' 
+        ? `${today.getDate()}.${String(today.getMonth() + 1).padStart(2, '0')}.\${today.getFullYear()}`
+        : '09.12.2024'; // Пример даты для понедельника, лучше брать из данных или логики
+
+      const filteredData = scheduleData.filter(item => 
+        item.class === currentClass && item.date === targetDate
+      );
+
+      if (filteredData.length === 0) {
+        container.innerHTML = `
+          <div class="error-box">
+            На выбранную дату расписание для класса \${currentClass} не найдено.<br>
+            Возможно, в таблице нет данных за эту дату или дата указана в неверном формате.
+          </div>
+        `;
+        return;
       }
-      loadSchedule();
+
+      const tableHtml = `
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;">Урок</th>
+              <th>Предмет</th>
+              <th style="width: 80px;">Кабинет</th>
+              <th>Учитель</th>
+              <th>Комментарий</th>
+            </tr>
+          </thead>
+          <tbody>
+            \${filteredData.map(item => `
+              <tr>
+                <td class="lesson-cell">#\${item.lessonNum}</td>
+                <td class="lesson-cell">\${item.subject}</td>
+                <td class="room-cell">\${item.room}</td>
+                <td class="teacher-cell">\${item.teacher}</td>
+                <td class="room-cell" style="color: #888;">\${item.comment || '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      container.innerHTML = tableHtml;
+    }
+
+    function updateTimer() {
+      const now = new Date();
+      const startOfDay = new Date(now);
+      startOfDay.setHours(0, 0, 0, 0);
+      
+      // Примерная логика: считаем, что уроки идут с 8:30
+      const schoolStartHour = 8;
+      const schoolStartMin = 30;
+      const lessonDuration = 45;
+      const breakDuration = 10;
+      
+      const minutesSinceStart = (now.getHours() - schoolStartHour) * 60 + (now.getMinutes() - schoolStartMin);
+      
+      // Простая эмуляция текущего урока (в реальном проекте нужна точная логика по времени звонков)
+      let currentLesson = 1;
+      let timePassed = 0;
+      
+      for (let i = 1; i <= 8; i++) {
+        timePassed += lessonDuration;
+        if (minutesSinceStart < timePassed) {
+          currentLesson = i;
+          break;
+        }
+        timePassed += breakDuration;
+      }
+
+      document.getElementById('minutes').textContent = currentLesson * 10; // Заглушка для минут
     }
   </script>
 </body>
