@@ -288,62 +288,55 @@
             '</tbody></table>'
           : '<p class="note">В этот день уроков нет</p>') +
         (subs.length
-          ? '<h3>Замены на ' + todayStr() + '</h3><ul>' +
-            subs.map(s =>
-              '<li><b>' + (s['№ урока'] || '') + ' урок:</b> ' + (s['Что было'] || '') +
-              ' &rarr; <b>' + (s['Что стало'] || '') + '</b>' +
-              (s['Кабинет'] ? ', каб. ' + s['Кабинет'] : '') +
-              (s['Комментарий'] ? ' — ' + s['Комментарий'] : '') + '</li>').join('') +
-            '</ul>'
+          ? '<h3>Замены на сегодня:</h3><ul>' + subs.map(s => '<li>' + s['Предмет'] + ' → ' + s['Новый предмет'] + ' (каб. ' + s['Кабинет'] + ')</li>').join('') + '</ul>'
           : '');
     }
 
-    // 2. Замены (все активные)
+    // 2. Замены (общий список)
     function renderSubs() {
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const rows = DATA.subs
-        .filter(r => { const d = parseDate(r['Дата']); return d && d >= today; })
-        .sort((a, b) => parseDate(a['Дата']) - parseDate(b['Дата']));
-      
+      const today = todayStr();
+      const subs = DATA.subs.filter(r => r['Дата'] == today);
       const target = \$('#lessons-list');
-      target.innerHTML = rows.length
-        ? '<ul>' + rows.map(r =>
-            '<li><b>' + r['Дата'] + ', ' + r['Класс'] + '</b> — ' + (r['№ урока'] || '') + ' урок: ' +
-            (r['Что было'] || '') + ' &rarr; <b>' + (r['Что стало'] || '') + '</b>' +
-            (r['Кабинет'] ? ', каб. ' + r['Кабинет'] : '') +
-            (r['Комментарий'] ? ' — ' + r['Комментарий'] : '') + '</li>').join('') + '</ul>'
-        : '<p class="note">Активных замен нет</p>';
+      target.innerHTML = subs.length 
+        ? '<ul>' + subs.map(s => `<li><strong>${s['Класс']}</strong>: ${s['Предмет']} → ${s['Новый предмет']} (каб. ${s['Кабинет']})</li>`).join('') + '</ul>'
+        : '<p>На сегодня замен нет.</p>';
     }
 
     // 3. Звонки
     function renderBells() {
-      const rows = DATA.bells.slice().sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
+      const bells = DATA.bells;
       const target = \$('#lessons-list');
-      target.innerHTML = '<table><thead><tr><th>№</th><th>Начало</th><th>Конец</th></tr></thead><tbody>' +
-        rows.map(r => '<tr><td>' + (r['№'] || '') + '</td><td>' + (r['Начало'] || '') + '</td><td>' + (r['Конец'] || '') + '</td></tr>').join('') +
+      if (!bells.length) {
+        target.innerHTML = '<p>Сетка звонков не загружена.</p>';
+        return;
+      }
+      target.innerHTML = '<table><thead><tr><th>Урок</th><th>Начало</th><th>Конец</th></tr></thead><tbody>' +
+        bells.map(b => `<tr><td>${b['№']}</td><td>${b['Начало']}</td><td>\${b['Конец']}</td></tr>`).join('') +
         '</tbody></table>';
     }
 
-    // 4. Учителя (заглушка, так как нет данных)
+    // 4. Учителя (заглушка)
     function renderTeachers() {
-      \$('#lessons-list').innerHTML = '<p>Раздел в разработке. Данные об учителях будут добавлены позже.</p>';
+      \$('#lessons-list').innerHTML = '<p>Раздел "Учителя" в разработке. Здесь будет список педагогов.</p>';
     }
 
     function render() {
       renderClassGrid();
-      
+    
       const tab = state.tab;
       if (tab === 'schedule') renderSchedule();
       else if (tab === 'subs') renderSubs();
       else if (tab === 'bells') renderBells();
       else if (tab === 'teachers') renderTeachers();
+
+      // Обновление активной вкладки
+      document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelector(`#tabs button[data-tab="\${tab}"]`).classList.add('active');
     }
 
     // Инициализация
-    document.querySelectorAll('nav#tabs button').forEach(btn => {
+    document.querySelectorAll('#tabs button').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         state.tab = btn.dataset.tab;
         render();
       });
@@ -351,7 +344,6 @@
 
     document.getElementById('refresh').addEventListener('click', () => loadData(true));
 
-    // Первый запуск
     loadData(false);
   </script>
 </body>
