@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- ИЗМЕНЕНИЕ 1: Название вкладки браузера -->
   <title>МБОУ СОШ №42 г. Твери - расписание | Расписание классов, изменения и сетка учителей МБОУ СОШ №42 г. Твери</title>
   <style>
     :root { --ac: #1a73e8; --bg: #f5f6fa; --dark-blue: #1a2b4a; --text-white: #ffffff; }
@@ -17,7 +16,6 @@
       color: #222;
     }
 
-    /* --- ГЛАВНАЯ СЕТКА --- */
     .layout-wrapper {
       display: grid;
       grid-template-columns: 340px 1fr; 
@@ -28,7 +26,6 @@
       width: 100%;
     }
 
-    /* --- ШАПКА --- */
     header {
       position: sticky;
       top: 0;
@@ -39,10 +36,7 @@
       justify-content: space-between;
       align-items: center;
       z-index: 100;
-      
-      /* Растягивает шапку на всю ширину сетки */
       grid-column: 1 / -1; 
-      
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     
@@ -56,11 +50,10 @@
     }
     #refresh:hover { opacity: 0.8; }
 
-    /* ИЗМЕНЕНИЕ 3: Стили для нового блока описания */
     .site-description {
-      grid-column: 1 / -1; /* Растягивает на всю ширину */
+      grid-column: 1 / -1;
       padding: 10px 20px;
-      color: #555;        /* Темно-серый цвет текста */
+      color: #555;
       font-size: 0.9rem;
       line-height: 1.4;
       background-color: #ffffff;
@@ -70,7 +63,6 @@
       margin-bottom: 20px;
     }
 
-    /* --- ЛЕВАЯ ПАНЕЛЬ (SIDEBAR) --- */
     .sidebar {
       background: var(--dark-blue);
       color: var(--text-white);
@@ -89,7 +81,6 @@
       font-weight: 700;
     }
     
-    /* Таймер */
     .timer-widget {
       background: rgba(255,255,255,0.1);
       padding: 12px;
@@ -106,7 +97,6 @@
     .timer-unit { font-size: 0.7rem; opacity: 0.9; }
     .timer-widget p { margin: 0; font-size: 0.8rem; opacity: 0.9; }
 
-    /* СЕТКА КЛАССОВ */
     .class-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -138,7 +128,6 @@
       padding-top: 12px;
     }
 
-    /* --- ПРАВАЯ КОЛОНКА --- */
     .schedule-content {
       display: flex; flex-direction: column; gap: 16px;
     }
@@ -164,7 +153,6 @@
       font-size: 0.9rem; color: #856404; border-left: 4px solid #ffc107;
     }
 
-    /* Список уроков */
     .lessons-container { display: flex; flex-direction: column; gap: 12px; }
     .lesson-card {
       background: #fff; padding: 12px; border-radius: 12px;
@@ -180,11 +168,11 @@
       padding: 2px 6px; border-radius: 4px;
     }
 
-    /* МЕНЮ ВКЛАДОК */
+    /* Меню вкладок */
     nav#tabs {
       position: sticky; top: 60px; display: flex; background: #fff;
       box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 12px;
-      padding: 4px; margin-top: 20px; grid-column: 1 / -1;
+      padding: 4px; grid-column: 1 / -1;
       justify-content: space-around;
     }
     nav#tabs button {
@@ -197,7 +185,11 @@
       font-weight: 600; background: #f5f6fa;
     }
 
-    /* Адаптив */
+    /* Таблицы */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; color: #495057; }
+    
     @media (max-width: 768px) {
       .layout-wrapper { grid-template-columns: 1fr; }
       .sidebar { width: 100%; max-width: 100%; }
@@ -212,7 +204,6 @@
 
   <div class="layout-wrapper">
 
-    <!-- ШАПКА -->
     <header>
       <div class="logo-container">
         <img src="logo/logo.png" alt="Логотип" class="logo-img">
@@ -221,14 +212,14 @@
       <button id="refresh" title="Обновить">&#10227;</button>
     </header>
 
-    <!-- ИЗМЕНЕНИЕ 2: Блок с описанием под шапкой -->
     <div class="site-description">
       Расписание классов, изменения и сетка учителей МБОУ СОШ №42 г. Твери.
     </div>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <aside class="sidebar">
       <div class="greeting-box">
+        <!-- Убрали "Что у тебя сегодня?" -->
+        <h2>Привет!</h2>
         <div class="timer-widget">
           <div class="timer-circle">
             <span class="timer-number">14</span>
@@ -237,9 +228,8 @@
           <p>Идёт 9-й урок<br>до звонка · в 15:50</p>
         </div>
         
-        <!-- СЕТКА КЛАССОВ -->
         <div id="class-grid" class="class-grid">
-          <!-- Сюда JS вставит кнопки: 5А, 5Б, 6А... -->
+          <!-- Кнопки классов появятся здесь -->
         </div>
 
         <div class="next-lesson-info">
@@ -248,7 +238,6 @@
       </div>
     </aside>
 
-    <!-- ПРАВАЯ КОЛОНКА -->
     <main class="schedule-content">
       <header class="page-header">
         <h1 id="page-title">Мой день · 6Б</h1>
@@ -267,11 +256,11 @@
       </div>
 
       <div id="lessons-list" class="lessons-container">
-        <!-- Уроки появятся здесь -->
+        <!-- Контент вкладок появится здесь -->
       </div>
     </main>
 
-    <!-- МЕНЮ ВКЛАДОК -->
+    <!-- Меню вкладок (Расписание, Замены, Звонки, Учителя) -->
     <nav id="tabs">
       <button data-tab="schedule" class="active">Расписание</button>
       <button data-tab="subs">Замены</button>
@@ -284,8 +273,13 @@
   <script>
     /* ====== НАСТРОЙКИ ====== */
     const CONFIG = {
-      SHEET_ID: '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4', // Вставь сюда свой ID таблицы
-      SHEETS: { schedule: 'Расписание', subs: 'Замены', bells: 'Звонки' },
+      // Твой ID таблицы
+      SHEET_ID: '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4', 
+      SHEETS: { 
+        schedule: 'Расписание', 
+        subs: 'Замены', 
+        bells: 'Звонки' 
+      },
       DAYS: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
       DAYS_SHORT: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
       CACHE_MINUTES: 5
@@ -293,8 +287,10 @@
 
     const \$ = s => document.querySelector(s);
     let DATA = null;
+    
+    // Состояние приложения
     let state = {
-      tab: 'schedule',
+      tab: 'schedule', // Текущая вкладка
       klass: localStorage.getItem('klass') || '',
       day: -1,
       teacher: localStorage.getItem('teacher') || ''
@@ -345,13 +341,18 @@
         DATA = saved.d;
         return;
       }
-      const [schedule, subs, bells] = await Promise.all([
-        fetchSheet(CONFIG.SHEETS.schedule),
-        fetchSheet(CONFIG.SHEETS.subs),
-        fetchSheet(CONFIG.SHEETS.bells)
-      ]);
-      DATA = { schedule, subs, bells };
-      localStorage.setItem('data', JSON.stringify({ d: DATA, t: Date.now() }));
+      try {
+        const [schedule, subs, bells] = await Promise.all([
+          fetchSheet(CONFIG.SHEETS.schedule),
+          fetchSheet(CONFIG.SHEETS.subs),
+          fetchSheet(CONFIG.SHEETS.bells)
+        ]);
+        DATA = { schedule, subs, bells };
+        localStorage.setItem('data', JSON.stringify({ d: DATA, t: Date.now() }));
+      } catch (e) {
+        console.error('Ошибка загрузки данных:', e);
+        \$('#lessons-list').innerHTML = '<p style="color:red">Ошибка загрузки данных. Проверьте консоль.</p>';
+      }
     }
 
     /* ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---------- */
@@ -373,7 +374,7 @@
         return;
       }
 
-      if (!state.klass) state.klass = classes;
+      if (!state.klass) state.klass = classes; // Выбираем первый класс по умолчанию
 
       grid.innerHTML = classes.map(klass => {
         const isActive = (klass === state.klass);
@@ -386,7 +387,7 @@
           state.klass = newKlass;
           localStorage.setItem('klass', newKlass);
           $('#page-title').textContent = `Мой день · ${newKlass}`;
-          render();
+          render(); // Перерисовываем контент
         });
       });
     }
@@ -398,7 +399,9 @@
         '" data-day="' + i + '">' + d + '</button>').join('') + '</div>';
     }
 
-    /* ---------- ОТРИСОВКА РАСПИСАНИЯ ---------- */
+    /* ---------- ОТРИСОВКА КОНТЕНТА (ГЛАВНАЯ ЛОГИКА) ---------- */
+    
+    // 1. Расписание (для выбранного класса)
     function renderSchedule() {
       if (!state.klass) return;
       
@@ -416,12 +419,12 @@
       target.innerHTML =
         dayTabs(state.day) +
         (lessons.length
-          ? '<table><tr><th>№</th><th>Время</th><th>Урок</th><th>Кабинет</th></tr>' +
+          ? '<table><thead><tr><th>№</th><th>Время</th><th>Урок</th><th>Кабинет</th></tr></thead><tbody>' +
             lessons.map(l =>
               '<tr class="' + (subs.some(s => String(s['№ урока']) == String(l['№'])) ? 'repl' : '') + '">' +
               '<td>' + (l['№'] || '') + '</td><td>' + (l['Время'] || '') + '</td>' +
               '<td>' + (l['Предмет'] || '') + '</td><td>' + (l['Кабинет'] || '') + '</td></tr>').join('') +
-            '</table>'
+            '</tbody></table>'
           : '<p class="note">В этот день уроков нет</p>') +
         (subs.length
           ? '<h3>Замены на ' + todayStr() + '</h3><ul>' +
@@ -434,6 +437,7 @@
           : '');
     }
 
+    // 2. Замены (все активные)
     function renderSubs() {
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const rows = DATA.subs
@@ -447,41 +451,52 @@
             (r['Что было'] || '') + ' &rarr; <b>' + (r['Что стало'] || '') + '</b>' +
             (r['Кабинет'] ? ', каб. ' + r['Кабинет'] : '') +
             (r['Комментарий'] ? ' — ' + r['Комментарий'] : '') + '</li>').join('') + '</ul>'
-        : '<p class="note">Замен нет</p>';
+        : '<p class="note">Активных замен нет</p>';
     }
 
+    // 3. Звонки
     function renderBells() {
       const rows = DATA.bells.slice().sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
       const target = \$('#lessons-list');
-      target.innerHTML = '<table><tr><th>№</th><th>Начало</th><th>Конец</th></tr>' +
+      target.innerHTML = '<table><thead><tr><th>№</th><th>Начало</th><th>Конец</th></tr></thead><tbody>' +
         rows.map(r => '<tr><td>' + (r['№'] || '') + '</td><td>' + (r['Начало'] || '') +
-          '</td><td>' + (r['Конец'] || '') + '</td></tr>').join('') + '</table>';
+          '</td><td>' + (r['Конец'] || '') + '</td></tr>').join('') + '</tbody></table>';
     }
 
+    // 4. Учителя
     function renderTeachers() {
       const teachers = [...new Set(DATA.schedule.map(r => r['Учитель']).filter(Boolean))];
       if (!state.teacher || !teachers.includes(state.teacher)) state.teacher = teachers || '';
       if (state.day < 0) state.day = Math.max(0, CONFIG.DAYS.indexOf(todayName()));
       const day = CONFIG.DAYS[state.day];
+      
       const lessons = DATA.schedule
         .filter(r => r['Учитель'] == state.teacher && r['День'] == day)
         .sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
       
       const target = \$('#lessons-list');
       target.innerHTML =
-        '<label class="row">Учитель <select id="teacher">' +
+        '<label class="row">Учитель <select id="teacher-select">' +
         teachers.map(t => '<option ' + (t === state.teacher ? 'selected' : '') + '>' + t + '</option>').join('') +
         '</select></label>' +
         dayTabs(state.day) +
         (lessons.length
-          ? '<table><tr><th>№</th><th>Время</th><th>Класс</th><th>Предмет</th><th>Кабинет</th></tr>' +
+          ? '<table><thead><tr><th>№</th><th>Время</th><th>Класс</th><th>Предмет</th><th>Кабинет</th></tr></thead><tbody>' +
             lessons.map(l =>
               '<tr><td>' + (l['№'] || '') + '</td><td>' + (l['Время'] || '') +
               '</td><td>' + (l['Класс'] || '') + '</td><td>' + (l['Предмет'] || '') +
-              '</td><td>' + (l['Кабинет'] || '') + '</td></tr>').join('') + '</table>'
+              '</td><td>' + (l['Кабинет'] || '') + '</td></tr>').join('') + '</tbody></table>'
           : '<p class="note">У этого учителя сегодня нет уроков</p>');
+      
+      // Обработчик смены учителя в выпадающем списке
+      \$('#teacher-select').addEventListener('change', (e) => {
+        state.teacher = e.target.value;
+        localStorage.setItem('teacher', state.teacher);
+        render();
+      });
     }
 
+    // Главная функция переключения
     function render() {
       const tab = state.tab;
       if (tab === 'schedule') renderSchedule();
@@ -492,24 +507,23 @@
 
     /* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
     async function init() {
-      try {
-        await loadData();
-        renderClassGrid();
-        render();
-      } catch (e) {
-        console.error('Ошибка загрузки:', e);
-        \$('#lessons-list').innerHTML = '<p style="color:red">Ошибка загрузки данных. Проверьте консоль.</p>';
-      }
+      await loadData();
+      renderClassGrid();
+      render(); // Первый запуск отрисовки
     }
 
     \$('#refresh').addEventListener('click', () => init());
     
-    // Переключение вкладок
+    // Переключение вкладок (Расписание, Замены, Звонки, Учителя)
     document.querySelectorAll('#tabs button').forEach(btn => {
       btn.addEventListener('click', () => {
+        // Убираем активный класс у всех кнопок
         document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+        // Добавляем активному нажатой
         btn.classList.add('active');
+        // Обновляем состояние
         state.tab = btn.dataset.tab;
+        // Перерисовываем контент
         render();
       });
     });
