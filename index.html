@@ -315,42 +315,41 @@
         });
 
         // ================= ЛОГИКА ТАЙМЕРА =================
+        function updateTimer() {        // ================= ЛОГИКА ТАЙМЕРА =================
         function updateTimer() {
             const now = new Date();
             const hours = now.getHours();
             const minutes = now.getMinutes();
             const totalMinutes = hours * 60 + minutes;
 
-            // Примерное расписание звонков (нужно подстроить под свою школу)
-            // 1 урок: 8:30 - 9:15
-            // 2 урок: 9:25 - 10:10
-            // 3 урок: 10:20 - 11:05
-            // 4 урок: 11:15 - 12:00
-            // 5 урок: 12:10 - 12:55
-            // 6 урок: 13:05 - 13:50
-            // 7 урок: 14:00 - 14:45
-            
+            // Расписание звонков (минуты от начала суток)
+            // 8:30 -> 510, 9:15 -> 555 и т.д.
             const periods = [
-                { start: 510, end: 555, name: '1-й урок' }, // 8:30 - 9:15
-                { start: 565, end: 610, name: '2-й урок' }, // 9:25 - 10:10
-                { start: 620, end: 665, name: '3-й урок' }, // 10:20 - 11:05
-                { start: 675, end: 720, name: '4-й урок' }, // 11:15 - 12:00
-                { start: 730, end: 775, name: '5-й урок' }, // 12:10 - 12:55
-                { start: 785, end: 830, name: '6-й урок' }, // 13:05 - 13:50
-                { start: 840, end: 885, name: '7-й урок' }  // 14:00 - 14:45
+                { start: 510, end: 555, name: '1-й урок' }, 
+                { start: 565, end: 610, name: '2-й урок' }, 
+                { start: 620, end: 665, name: '3-й урок' }, 
+                { start: 675, end: 720, name: '4-й урок' }, 
+                { start: 730, end: 775, name: '5-й урок' }, 
+                { start: 785, end: 830, name: '6-й урок' }, 
+                { start: 840, end: 885, name: '7-й урок' }  
             ];
 
             let currentPeriod = null;
             let nextPeriod = null;
 
+            // Ищем текущий урок или перемену
             for (let i = 0; i < periods.length; i++) {
-                if (totalMinutes >= periods[i].start && totalMinutes < periods[i].end) {
-                    currentPeriod = periods[i];
+                const p = periods[i];
+                
+                // Если сейчас идет урок
+                if (totalMinutes >= p.start && totalMinutes < p.end) {
+                    currentPeriod = p;
                     if (i < periods.length - 1) nextPeriod = periods[i+1];
                     break;
                 }
-                if (totalMinutes >= periods[i].end && i < periods.length - 1 && totalMinutes < periods[i+1].start) {
-                    // Перемена между уроками
+                
+                // Если сейчас перемена между уроками
+                if (totalMinutes >= p.end && i < periods.length - 1 && totalMinutes < periods[i+1].start) {
                     currentPeriod = { name: 'Перемена' };
                     nextPeriod = periods[i+1];
                     break;
@@ -358,11 +357,13 @@
             }
 
             const timerEl = document.getElementById('timer-minutes');
-            const textEl = document.querySelector('.timer-text');
+            const textEl = document.querySelector('.timer-text'); // Убедись, что класс верный
+
+            if (!timerEl || !textEl) return; // Защита, если элементов нет на странице
 
             if (currentPeriod) {
                 if (currentPeriod.name.includes('урок')) {
-                    // Показываем время до конца текущего урока
+                    // Время до конца урока
                     const endTime = new Date();
                     endTime.setHours(Math.floor(currentPeriod.end / 60));
                     endTime.setMinutes(currentPeriod.end % 60);
@@ -380,6 +381,7 @@
                         startTime.setMinutes(nextPeriod.start % 60);
                         const diffMs = startTime - now;
                         const diffMins = Math.ceil(diffMs / 1000 / 60);
+                        
                         timerEl.textContent = diffMins > 0 ? diffMins : 0;
                         textEl.innerHTML = `Перемена<br>до начала ${nextPeriod.name} в ${Math.floor(nextPeriod.start / 60)}:\${String(nextPeriod.start % 60).padStart(2,'0')}`;
                     } else {
@@ -388,11 +390,13 @@
                     }
                 }
             } else {
-                // Вне учебного времени
+                // Вне учебного времени (до первого или после последнего урока)
                 timerEl.textContent = "0";
                 textEl.innerHTML = "Вне учебного времени";
             }
         }
+
+            
 
         // ================= ЗАГРУЗКА ДАННЫХ (УЛУЧШЕННАЯ) =================
         async function loadSchedule() {
