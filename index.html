@@ -329,22 +329,20 @@
       \$('#lessons-list').innerHTML = '<p>Раздел в разработке. Данные об учителях будут добавлены позже.</p>';
     }
 
-    /* ---------- ГЛАВНАЯ ФУНКЦИЯ ОТРИСОВКИ ---------- */
     function render() {
-      renderClassGrid(); // Обновляем кнопки классов
+      renderClassGrid();
       
-      switch (state.tab) {
-        case 'schedule': renderSchedule(); break;
-        case 'subs': renderSubs(); break;
-        case 'bells': renderBells(); break;
-        case 'teachers': renderTeachers(); break;
-      }
+      const tab = state.tab;
+      if (tab === 'schedule') renderSchedule();
+      else if (tab === 'subs') renderSubs();
+      else if (tab === 'bells') renderBells();
+      else if (tab === 'teachers') renderTeachers();
     }
 
-    /* ---------- ОБРАБОТЧИКИ СОБЫТИЙ ---------- */
-    document.querySelectorAll('#tabs button').forEach(btn => {
+    // Инициализация
+    document.querySelectorAll('nav#tabs button').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.tab = btn.dataset.tab;
         render();
@@ -353,7 +351,7 @@
 
     document.getElementById('refresh').addEventListener('click', () => loadData(true));
 
-    // Запуск
+    // Первый запуск
     loadData(false);
   </script>
 </body>
