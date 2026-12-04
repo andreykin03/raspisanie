@@ -298,6 +298,48 @@ select:focus {
             border-color: var(--primary);
             box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
         }
+/* Синий блок-обёртка (как слева на фото) */
+.class-selector-bg {
+    background-color: #2b4a7d; /* Тёмно-синий цвет фона */
+    padding: 20px;
+    border-radius: 16px;
+    margin-top: 20px;
+}
+
+/* Сетка для кнопок (выстраивает их в ряды по 4 штуки) */
+.class-grid-layout {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 колонки в ряд */
+    gap: 10px; /* Расстояние между кнопками */
+}
+
+/* Стиль кнопки (как у школы: белый фон, синяя рамка) */
+.class-btn-style {
+    background-color: #ffffff;
+    color: #2b4a7d;
+    border: 1px solid #2b4a7d;
+    border-radius: 50px; /* Сильно скруглённые углы */
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+/* Эффект при наведении (чуть темнеет) */
+.class-btn-style:hover {
+    background-color: #eef2f7;
+    transform: translateY(-2px);
+}
+
+/* Стиль ВЫБРАННОЙ кнопки (как на фото: синяя заливка, белый текст) */
+.class-btn-style.active {
+    background-color: #2b4a7d;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(43, 74, 125, 0.4);
+}
+
 
 
 .lesson-number {
