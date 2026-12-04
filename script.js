@@ -47,11 +47,12 @@ function displaySchedule(className) {
   // Находим ВСЕ столбцы, чьё название совпадает с выбранным классом
   const colKeys = scheduleHeaders.filter(h => normalizeName(h) === normalizeName(className));
 
-  if (colKeys.length === 0) {
-    container.innerHTML = "<p>Для класса " + className + " расписание не найдено.</p>";
+    if (colKeys.length === 0) {
+    const available = scheduleHeaders.filter(h => h && String(h).trim() !== "").join(", ");
+    container.innerHTML = "<p>Для класса " + className + " расписание не найдено." +
+      "<br>Столбцы в таблице: " + (available || "нет заголовков") + "</p>";
     return;
   }
-
   const firstCol = scheduleHeaders[0]; // первая колонка — обычно номер урока или время
 
   const table = document.createElement("table");
