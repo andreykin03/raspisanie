@@ -28,7 +28,6 @@ async function loadSchedule() {
 function normalizeName(s) {
   return String(s || "").replace(/\s+/g, "").toUpperCase();
 }
-
 // Показ расписания на странице
 function displaySchedule(className) {
   const container = document.getElementById("schedule-container");
