@@ -22,11 +22,12 @@ async function loadSchedule() {
     console.error("Ошибка загрузки расписания:", error);
   }
 }
-
 // Сравниваем названия без пробелов и без учёта регистра:
 // кнопка "5А" и столбец "5 А" — это один класс
 function normalizeName(s) {
-  return String(s || "").replace(/\s+/g, "").toUpperCase();
+  let t = String(s || "").toUpperCase().replace(/\s|\u00A0/g, "");
+  const map = { "A": "А", "B": "В", "E": "Е", "K": "К", "M": "М", "H": "Н", "O": "О", "P": "Р", "C": "С", "T": "Т", "Y": "У", "X": "Х" };
+  return t.split("").map(ch => map[ch] || ch).join("");
 }
 // Показ расписания на странице
 function displaySchedule(className) {
