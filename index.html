@@ -75,7 +75,55 @@
             gap: 2rem;
         }
 
-        .sidebar {
+        .sidebar {         <div class="sidebar">
+            <div class="card">
+                <h3>Привет!</h3>
+                <div class="timer-box">
+                    <span id="timer-minutes" class="minutes">14</span>
+                    <span class="timer-text">мин</span>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Идет 3-й урок<br>до звонка в 15:50</p>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 1rem;">
+                    Выберите класс выше, чтобы увидеть расписание.
+                </p>
+            </div>
+
+            <!-- НОВЫЙ БЛОК: Список классов -->
+            <div class="class-selector">
+                <h4 style="margin-bottom: 1rem; color: var(--text-main);">Классы</h4>
+                <div class="class-grid">
+                    <!-- 5 классы -->
+                    <button class="class-btn" onclick="selectClass('5А')">5А</button>
+                    <button class="class-btn" onclick="selectClass('5Б')">5Б</button>
+                    <button class="class-btn" onclick="selectClass('5В')">5В</button>
+                    <button class="class-btn" onclick="selectClass('5И')">5И</button>
+                    <!-- 6 классы -->
+                    <button class="class-btn" onclick="selectClass('6А')">6А</button>
+                    <button class="class-btn" onclick="selectClass('6Б')">6Б</button>
+                    <button class="class-btn" onclick="selectClass('6И')">6И</button>
+                    <button class="class-btn" onclick="selectClass('6К')">6К</button>
+                    <!-- 7 классы -->
+                    <button class="class-btn" onclick="selectClass('7А')">7А</button>
+                    <button class="class-btn" onclick="selectClass('7Б')">7Б</button>
+                    <button class="class-btn" onclick="selectClass('7В')">7В</button>
+                    <!-- 8 классы -->
+                    <button class="class-btn" onclick="selectClass('8А')">8А</button>
+                    <button class="class-btn" onclick="selectClass('8Б')">8Б</button>
+                    <button class="class-btn" onclick="selectClass('8В')">8В</button>
+                    <button class="class-btn" onclick="selectClass('8Г')">8Г</button>
+                    <!-- 9 классы -->
+                    <button class="class-btn" onclick="selectClass('9А')">9А</button>
+                    <button class="class-btn" onclick="selectClass('9Б')">9Б</button>
+                    <button class="class-btn" onclick="selectClass('9В')">9В</button>
+                    <button class="class-btn" onclick="selectClass('9Г')">9Г</button>
+                    <!-- 10 классы -->
+                    <button class="class-btn" onclick="selectClass('10А')">10А</button>
+                    <!-- 11 классы -->
+                    <button class="class-btn" onclick="selectClass('11А')">11А</button>
+                </div>
+            </div>
+        </div>
+
             flex: 1;
             min-width: 300px;
         }
