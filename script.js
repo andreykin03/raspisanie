@@ -3,6 +3,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-qC1
 
 // Данные расписания
 let scheduleData = [];
+let currentClass = "5А";
 
 // Загружаем данные из Google Таблицы
 async function loadSchedule() {
