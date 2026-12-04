@@ -1,8 +1,8 @@
 // Ссылка на веб-приложение Google Apps Script
 const API_URL = "https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-qC1AZfudXWQkIFD7iD4CQaZu2Z5J194SVtGeqFqG19E5QVM/exec";
 
-// Данные расписания
 let scheduleData = [];
+let scheduleHeaders = [];
 let currentClass = "5А";
 
 // Загружаем данные из Google Таблицы
@@ -11,11 +11,22 @@ async function loadSchedule() {
     const response = await fetch(API_URL);
     if (!response.ok) throw new Error("Ошибка сети: " + response.status);
     scheduleData = await response.json();
+
+    // Заголовки таблицы — ключи первой строки (там названия классов)
+    if (scheduleData.length > 0) {
+      scheduleHeaders = Object.keys(scheduleData[0]);
+    }
     console.log("Данные получены:", scheduleData);
     displaySchedule(currentClass);
   } catch (error) {
     console.error("Ошибка загрузки расписания:", error);
   }
+}
+
+// Сравниваем названия без пробелов и без учёта регистра:
+// кнопка "5А" и столбец "5 А" — это один класс
+function normalizeName(s) {
+  return String(s || "").replace(/\s+/g, "").toUpperCase();
 }
 
 // Показ расписания на странице
@@ -33,35 +44,43 @@ function displaySchedule(className) {
     return;
   }
 
-  // Ищем строки, где колонка "Класс" совпадает с выбранным классом
-  const rows = scheduleData.filter(row => {
-    const value = row["Класс"] || row["Классы"] || row["class"] || "";
-    return String(value).trim().toUpperCase() === String(className).trim().toUpperCase();
-  });
+  // Находим ВСЕ столбцы, чьё название совпадает с выбранным классом
+  const colKeys = scheduleHeaders.filter(h => normalizeName(h) === normalizeName(className));
 
-  if (rows.length === 0) {
+  if (colKeys.length === 0) {
     container.innerHTML = "<p>Для класса " + className + " расписание не найдено.</p>";
     return;
   }
 
+  const firstCol = scheduleHeaders[0]; // первая колонка — обычно номер урока или время
+
   const table = document.createElement("table");
 
-  // Заголовки — из первой найденной строки
-  const headers = Object.keys(rows[0]);
+  // Шапка таблицы
   const headRow = document.createElement("tr");
-  headers.forEach(h => {
+  const th1 = document.createElement("th");
+  th1.textContent = (firstCol && firstCol.trim() !== "") ? firstCol : "Урок";
+  headRow.appendChild(th1);
+  colKeys.forEach(col => {
     const th = document.createElement("th");
-    th.textContent = h;
+    th.textContent = (col && col.trim() !== "") ? col : className;
     headRow.appendChild(th);
   });
   table.appendChild(headRow);
 
   // Строки расписания
-  rows.forEach(row => {
+  scheduleData.forEach(row => {
+    // Строка интересна, если хоть в одном из столбцов класса есть предмет
+    const hasValue = colKeys.some(col => row[col] !== undefined && String(row[col]).trim() !== "");
+    if (!hasValue) return;
+
     const tr = document.createElement("tr");
-    headers.forEach(h => {
+    const td1 = document.createElement("td");
+    td1.textContent = (row[firstCol] !== undefined) ? row[firstCol] : "";
+    tr.appendChild(td1);
+    colKeys.forEach(col => {
       const td = document.createElement("td");
-      td.textContent = row[h];
+      td.textContent = (row[col] !== undefined) ? row[col] : "";
       tr.appendChild(td);
     });
     table.appendChild(tr);
@@ -72,14 +91,10 @@ function displaySchedule(className) {
 
 // Функция выбора класса
 function selectClass(className) {
-  // Убираем подсветку у всех кнопок
   const buttons = document.querySelectorAll(".class-btn");
   buttons.forEach(btn => btn.classList.remove("active"));
-
-  // Подсвечиваем нажатую
   event.target.classList.add("active");
-
-  // Показываем расписание
+  currentClass = className;
   displaySchedule(className);
 }
 
