@@ -1,3 +1,23 @@
+/* Цвет шапки и текста в ней */
+header {
+  background-color: #15233F; /* Тёмно-синий цвет школы */
+  color: white;               /* Белый текст */
+  padding: 15px 20px;         /* Отступы внутри шапки */
+}
+
+/* Чтобы логотип и название красиво стояли рядом */
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Стиль для заголовка с названием школы */
+#school-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: normal;
+}
 /* 1. ЗАДАЕМ ПЕРЕМЕННЫЕ (как у школы №20) */
 :root {
   --school-primary: #15233F; /* ТОТ САМЫЙ ТЁМНО-СИНИЙ ИЗ СКРИНШОТА */
