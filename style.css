@@ -1,1 +1,70 @@
+/* 1. ЗАДАЕМ ПЕРЕМЕННЫЕ (как у школы №20) */
+:root {
+  --school-primary: #15233F; /* ТОТ САМЫЙ ТЁМНО-СИНИЙ ИЗ СКРИНШОТА */
+  --school-bg: #F8FAFC;      /* Светло-серый фон страницы */
+  --school-text: #333333;    /* Цвет текста */
+}
+
+/* 2. ШАПКА (HEADER) */
+/* Если у тебя класс .topbar или просто тег header - покрасим оба */
+header, .topbar, .site-header {
+  background-color: var(--school-primary); /* Синий фон шапки */
+  color: #ffffff;                           /* Белый текст */
+  padding: 15px 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);   /* Лёгкая тень для солидности */
+}
+
+/* 3. КНОПКИ ДНЕЙ НЕДЕЛИ (САМОЕ ВАЖНОЕ) */
+/* Ищем кнопки с классами active, selected или day-active */
+.active, .selected, .day-active, .btn-active {
+  background-color: var(--school-primary); /* Синий цвет активной кнопки */
+  color: #ffffff;
+  border: none;
+}
+
+/* Обычные кнопки делаем светло-серыми, чтобы активная выделялась */
+button:not(.active), 
+button:not(.selected), 
+.day-btn:not(.active), 
+.day-btn:not(.selected) {
+  background-color: #e9ecef;
+  color: #495057;
+  border: none;
+}
+
+/* 4. ССЫЛКИ В МЕНЮ (как на скриншоте) */
+/* Если у тебя ссылки в меню имеют класс .topnav_link или просто a внутри меню */
+.topnav_link, header a, .navbar a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.3s;
+}
+
+.topnav_link:hover, header a:hover {
+  opacity: 0.8; /* Чуть тускнеют при наведении */
+}
+
+/* 5. ФОН СТРАНИЦЫ И ТЕКСТ */
+body {
+  background-color: var(--school-bg); /* Светло-серый фон */
+  color: var(--school-text);         /* Тёмно-серый текст */
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+}
+
+/* 6. ВЫПАДАЮЩИЙ СПИСОК (КЛАСС) */
+select {
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+/* Синяя рамка у списка при клике */
+select:focus {
+  border-color: var(--school-primary);
+  outline: none;
+}
 
