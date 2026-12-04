@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание школы</title>
+<style>
+:root{--ac:#1a73e8;--bg:#f5f6fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:#222}
+header{position:sticky;top:0;background:var(--ac);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+h1{font-size:1.1rem;margin:0}
+#refresh{background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;padding:0 6px}
+nav{position:sticky;top:53px;display:flex;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+nav button{flex:1;padding:12px 4px;border:none;background:none;color:#666;border-bottom:3px solid transparent;font-size:.9rem}
+nav button.active{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+main{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+.days{display:flex;gap:6px;margin:10px 0;overflow-x:auto;padding-bottom:4px}
+.days button{padding:8px 12px;border:1px solid #ddd;border-radius:20px;background:#fff;cursor:pointer;white-space:nowrap}
+.days button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.days button.today{border-color:var(--ac);color:var(--ac)}
+.days button.on.today{color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #eee;font-size:.95rem}
+th{background:#f0f3f7;font-size:.78rem;text-transform:uppercase;color:#555}
+tr.repl td{background:#fff3cd}
+.note{color:#777;text-align:center;padding:20px}
+.row{display:flex;gap:8px;align-items:center;margin:12px 0}
+.row select{flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff}
+h3{margin:16px 0 8px}
+ul{padding-left:18px}
+li{margin:6px 0}
+#stamp{text-align:center;color:#999;font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="school-title">Расписание школы</h1>
+  <button id="refresh" title="Обновить">&#10227;</button>
+</header>
+<nav id="tabs">
+  <button data-tab="schedule" class="active">Расписание</button>
+  <button data-tab="subs">Замены</button>
+  <button data-tab="bells">Звонки</button>
+  <button data-tab="teachers">Учителя</button>
+</nav>
+<main id="content"><p class="note">Загрузка&hellip;</p></main>
+<script>
+/* ====== НАСТРОЙКИ - меняйте только здесь ====== */
+const CONFIG = {
+  // ID Google-таблицы: кусок ссылки между /d/ и /edit
+  SHEET_ID: '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4',
+  // Названия листов в таблице
+  SHEETS: { schedule: 'Расписание', subs: 'Замены', bells: 'Звонки' },
+  DAYS: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
+  DAYS_SHORT: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+  // Сколько минут сайт использует кэш, прежде чем снова ходить в таблицу
+  CACHE_MINUTES: 5
+};
+/* ============================================== */
+
+const $ = s => document.querySelector(s);
+let DATA = null;
+let state = {
+  tab: 'schedule',
+  klass: localStorage.getItem('klass') || '',
+  day: -1,
+  teacher: localStorage.getItem('teacher') || ''
+};
+
+/* ---------- загрузка данных из Google Таблиц (JSONP, работает и с диска) ---------- */
+
+function norm(v) {
+  if (typeof v === 'string' && v.startsWith('Date(')) {
+    const p = v.slice(5, -1).split(',').map(Number);
+    return String(p[2]).padStart(2, '0') + '.' + String(p[1] + 1).padStart(2, '0') + '.' + p[0];
+  }
+  return v;
+}
+
+let cbCounter = 0;
+
+function fetchSheet(name) {
+  return new Promise((resolve, reject) => {
+    const cb = 'sch_cb_' + Date.now() + '_' + (cbCounter++);
+    const url = 'https://docs.google.com/spreadsheets/d/' + CONFIG.SHEET_ID +
+      '/gviz/tq?tqx=out:json;responseHandler:' + cb +
+      '&headers=1&sheet=' + encodeURIComponent(name) + '&_=' + Date.now();
+    const s = document.createElement('script');
+    const fail = () => {
+      cleanup();
+      reject(new Error('Не удалось связаться с Google (проверьте ID таблицы и интернет)'));
+    };
+    const cleanup = () => { clearTimeout(timer); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); };
+    const timer = setTimeout(fail, 15000);
+    window[cb] = json => {
+      cleanup();
+      try {
+        if (json.status !== 'ok') {
+          const msg = json.reasons ? json.reasons.map(r => r.message || r.reason).join('; ') : 'ошибка доступа';
+          reject(new Error('Google: ' + msg));
+          return;
+        }
+        const cols = json.table.cols.map(c => (c.label || '').trim());
+        const rows = json.table.rows.map(r => {
+          const row = {};
+          cols.forEach((c, i) => { row[c] = r.c && r.c[i] ? norm(r.c[i].v) : ''; });
+          return row;
+        }).filter(r => Object.values(r).some(v => v !== ''));
+        resolve(rows);
+      } catch (e) { reject(e); }
+    };
+    s.onerror = fail;
+    s.src = url;
+    document.head.appendChild(s);
+  });
+}
+
+async function loadData(force) {
+  const saved = JSON.parse(localStorage.getItem('data') || 'null');
+  if (!force && saved && Date.now() - saved.t < CONFIG.CACHE_MINUTES * 60 * 1000) {
+    DATA = saved.d;
+    return;
+  }
+  const [schedule, subs, bells] = await Promise.all([
+    fetchSheet(CONFIG.SHEETS.schedule),
+    fetchSheet(CONFIG.SHEETS.subs),
+    fetchSheet(CONFIG.SHEETS.bells)
+  ]);
+  DATA = { schedule, subs, bells };
+  localStorage.setItem('data', JSON.stringify({ d: DATA, t: Date.now() }));
+}
+
+/* ---------- вспомогательные ---------- */
+
+function todayName() {
+  return CONFIG.DAYS[(new Date().getDay() + 6) % 7];
+}
+
+function todayStr() {
+  return new Date().toLocaleDateString('ru-RU');
+}
+
+function parseDate(s) {
+  const p = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  return p ? new Date(+p[3], +p[2] - 1, +p[1]) : null;
+}
+
+function uniq(rows, col) {
+  return [...new Set(rows.map(r => r[col]).filter(Boolean))];
+}
+
+function dayTabs(active) {
+  const now = CONFIG.DAYS.indexOf(todayName());
+  return '<div class="days">' + CONFIG.DAYS_SHORT.map((d, i) =>
+    '<button class="day ' + (i === active ? 'on' : '') + (i === now ? ' today' : '') +
+    '" data-day="' + i + '">' + d + '</button>').join('') + '</div>';
+}
+
+/* ---------- отрисовка вкладок ---------- */
+
+function renderSchedule(c) {
+  const classes = uniq(DATA.schedule, 'Класс');
+  if (!state.klass || !classes.includes(state.klass)) state.klass = classes[0] || '';
+  if (state.day < 0) state.day = Math.max(0, CONFIG.DAYS.indexOf(todayName()));
+  const day = CONFIG.DAYS[state.day];
+  const lessons = DATA.schedule
+    .filter(r => r['Класс'] == state.klass && r['День'] == day)
+    .sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
+  const subs = DATA.subs.filter(r => r['Дата'] == todayStr() && r['Класс'] == state.klass);
+  c.innerHTML =
+    '<label class="row">Класс <select id="klass">' +
+    classes.map(k => '<option ' + (k === state.klass ? 'selected' : '') + '>' + k + '</option>').join('') +
+    '</select></label>' +
+    dayTabs(state.day) +
+    (lessons.length
+      ? '<table><tr><th>№</th><th>Время</th><th>Урок</th><th>Кабинет</th></tr>' +
+        lessons.map(l =>
+          '<tr class="' + (subs.some(s => String(s['№ урока']) == String(l['№'])) ? 'repl' : '') + '">' +
+          '<td>' + (l['№'] || '') + '</td><td>' + (l['Время'] || '') + '</td>' +
+          '<td>' + (l['Предмет'] || '') + '</td><td>' + (l['Кабинет'] || '') + '</td></tr>').join('') +
+        '</table>'
+      : '<p class="note">В этот день уроков нет</p>') +
+    (subs.length
+      ? '<h3>Замены на ' + todayStr() + '</h3><ul>' +
+        subs.map(s =>
+          '<li><b>' + (s['№ урока'] || '') + ' урок:</b> ' + (s['Что было'] || '') +
+          ' &rarr; <b>' + (s['Что стало'] || '') + '</b>' +
+          (s['Кабинет'] ? ', каб. ' + s['Кабинет'] : '') +
+          (s['Комментарий'] ? ' — ' + s['Комментарий'] : '') + '</li>').join('') + '</ul>'
+      : '');
+}
+
+function renderSubs(c) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const rows = DATA.subs
+    .filter(r => { const d = parseDate(r['Дата']); return d && d >= today; })
+    .sort((a, b) => parseDate(a['Дата']) - parseDate(b['Дата']));
+  c.innerHTML = rows.length
+    ? '<ul>' + rows.map(r =>
+        '<li><b>' + r['Дата'] + ', ' + r['Класс'] + '</b> — ' + (r['№ урока'] || '') + ' урок: ' +
+        (r['Что было'] || '') + ' &rarr; <b>' + (r['Что стало'] || '') + '</b>' +
+        (r['Кабинет'] ? ', каб. ' + r['Кабинет'] : '') +
+        (r['Комментарий'] ? ' — ' + r['Комментарий'] : '') + '</li>').join('') + '</ul>'
+    : '<p class="note">Замен нет</p>';
+}
+
+function renderBells(c) {
+  const rows = DATA.bells.slice().sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
+  c.innerHTML = '<table><tr><th>№</th><th>Начало</th><th>Конец</th></tr>' +
+    rows.map(r => '<tr><td>' + (r['№'] || '') + '</td><td>' + (r['Начало'] || '') +
+      '</td><td>' + (r['Конец'] || '') + '</td></tr>').join('') + '</table>';
+}
+
+function renderTeachers(c) {
+  const teachers = uniq(DATA.schedule, 'Учитель');
+  if (!state.teacher || !teachers.includes(state.teacher)) state.teacher = teachers[0] || '';
+  if (state.day < 0) state.day = Math.max(0, CONFIG.DAYS.indexOf(todayName()));
+  const day = CONFIG.DAYS[state.day];
+  const lessons = DATA.schedule
+    .filter(r => r['Учитель'] == state.teacher && r['День'] == day)
+    .sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
+  c.innerHTML =
+    '<label class="row">Учитель <select id="teacher">' +
+    teachers.map(t => '<option ' + (t === state.teacher ? 'selected' : '') + '>' + t + '</option>').join('') +
+    '</select></label>' +
+    dayTabs(state.day) +
+    (lessons.length
+      ? '<table><tr><th>№</th><th>Время</th><th>Класс</th><th>Предмет</th><th>Кабинет</th></tr>' +
+        lessons.map(l => '<tr><td>' + (l['№'] || '') + '</td><td>' + (l['Время'] || '') + '</td>' +
+          '<td>' + (l['Класс'] || '') + '</td><td>' + (l['Предмет'] || '') + '</td>' +
+          '<td>' + (l['Кабинет'] || '') + '</td></tr>').join('') + '</table>'
+      : '<p class="note">В этот день уроков нет</p>');
+}
+
+function render() {
+  const c = $('#content');
+  if (!DATA) { c.innerHTML = '<p class="note">Загрузка&hellip;</p>'; return; }
+  try {
+    if (state.tab === 'schedule') renderSchedule(c);
+    else if (state.tab === 'subs') renderSubs(c);
+    else if (state.tab === 'bells') renderBells(c);
+    else renderTeachers(c);
+  } catch (e) {
+    c.innerHTML = '<p class="note">Ошибка отрисовки: ' + e.message + '</p>';
+  }
+  let stamp = document.getElementById('stamp');
+  if (!stamp) { stamp = document.createElement('p'); stamp.id = 'stamp'; c.after(stamp); }
+  const t = JSON.parse(localStorage.getItem('data') || 'null');
+  if (t) stamp.textContent = 'Данные обновлены: ' + new Date(t.t).toLocaleTimeString('ru-RU');
+
+  c.querySelectorAll('select#klass').forEach(s => s.onchange = () => {
+    state.klass = s.value; localStorage.setItem('klass', s.value); render();
+  });
+  c.querySelectorAll('select#teacher').forEach(s => s.onchange = () => {
+    state.teacher = s.value; localStorage.setItem('teacher', s.value); render();
+  });
+  c.querySelectorAll('.day').forEach(b => b.onclick = () => {
+    state.day = +b.dataset.day; render();
+  });
+}
+
+/* ---------- события ---------- */
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  state.tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+
+$('#refresh').addEventListener('click', async () => {
+  $('#content').innerHTML = '<p class="note">Обновляю&hellip;</p>';
+  try { await loadData(true); render(); }
+  catch (e) { $('#content').innerHTML = '<p class="note">Нет связи с таблицей: ' + e.message + '</p>'; }
+});
+
+/* ---------- запуск ---------- */
+
+loadData(false)
+  .then(render)
+  .catch(e => {
+    $('#content').innerHTML =
+      '<p class="note">Не удалось загрузить расписание: ' + e.message + '</p>' +
+      '<p class="note">Проверьте:<br>' +
+      '1) ID таблицы — кусок ссылки между /d/ и /edit;<br>' +
+      '2) в таблице: «Настройки доступа» &rarr; «Все, у кого есть ссылка» (Читатель);<br>' +
+      '3) листы называются точно: Расписание, Замены, Звонки.</p>';
+  });
+</script>
+</body>
+</html>
