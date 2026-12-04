@@ -55,15 +55,13 @@
     .lesson-subject { font-weight: 600; margin-top: 4px; }
     .lesson-room { font-size: 0.85rem; color: #666; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
 
-    nav#tabs { position: sticky; top: 60px; display: flex; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 12px; padding: 4px; grid-column: 1 / -1; justify-content: space-around; }
-    nav#tabs button { flex: 1; padding: 12px 4px; border: none; background: none; color: #666; border-bottom: 3px solid transparent; font-size: 0.9rem; cursor: pointer; border-radius: 8px; }
-    nav#tabs button.active { color: var(--ac); border-bottom-color: var(--ac); font-weight: 600; background: #f5f6fa; }
+    nav#tabs { position: sticky; top: 60px; display: flex; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 12px; padding: 8px; gap: 8px; margin-bottom: 16px; }
+    nav#tabs button { padding: 8px 16px; border: none; background: none; cursor: pointer; font-size: 0.9rem; color: #666; border-radius: 8px; }
+    nav#tabs button.active { background: var(--dark-blue); color: #fff; }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; }
-    th { background: #f8f9fa; color: #495057; }
-    
-    @media (max-width: 768px) { .layout-wrapper { grid-template-columns: 1fr; } .sidebar { width: 100%; max-width: 100%; } header { flex-direction: column; gap: 10px; align-items: flex-start; } .page-header { flex-direction: column; align-items: flex-start; gap: 10px; } .date-switcher { width: 100%; justify-content: space-between; } .class-grid { grid-template-columns: repeat(3, 1fr); } }
+    .loader { text-align: center; padding: 40px; color: #666; }
+    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--ac); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -71,294 +69,230 @@
   <div class="layout-wrapper">
     <header>
       <div class="logo-container">
-        <img src="logo/logo.png" alt="Логотип" class="logo-img">
+        <div class="logo-img" style="display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.2rem;">42</div>
         <h1 id="school-title">МБОУ СОШ №42 г. Твери</h1>
       </div>
-      <button id="refresh" title="Обновить">&#10227;</button>
+      <button id="refresh" onclick="loadSchedule()" title="Обновить">↻</button>
     </header>
 
     <div class="site-description">
       Расписание классов, изменения и сетка учителей МБОУ СОШ №42 г. Твери.
     </div>
 
+    <!-- Сайдбар -->
     <aside class="sidebar">
       <div class="greeting-box">
         <h2>Привет!</h2>
         <div class="timer-widget">
           <div class="timer-circle">
-            <span class="timer-number">14</span>
+            <span class="timer-number" id="timer-min">14</span>
             <span class="timer-unit">Мин</span>
           </div>
-          <p>Идёт 9-й урок<br>до звонка · в 15:50</p>
+          <p id="timer-status">Идёт 9-й урок<br>до звонка · в 15:50</p>
         </div>
-        
-        <div id="class-grid" class="class-grid">
-          <!-- Кнопки классов появятся здесь -->
-        </div>
+        <p class="next-lesson-info">Выберите класс выше, чтобы увидеть расписание.</p>
+      </div>
 
-        <div class="next-lesson-info">
-          Выберите класс выше, чтобы увидеть расписание.
-        </div>
+      <div class="class-grid" id="class-buttons">
+        <!-- Кнопки классов будут здесь -->
       </div>
     </aside>
 
+    <!-- Основной контент -->
     <main class="schedule-content">
-      <header class="page-header">
-        <h1 id="page-title">Мой день · 6Б</h1>
-        <div class="date-switcher">
-          <button class="btn-date active">Сегодня</button>
-          <button class="btn-date">Понедельник</button>
+      <nav id="tabs">
+        <button class="active" onclick="switchTab('schedule')">Расписание</button>
+        <button onclick="switchTab('replacements')">Замены</button>
+        <button onclick="switchTab('calls')">Звонки</button>
+        <button onclick="switchTab('teachers')">Учителя</button>
+      </nav>
+
+      <div id="schedule-view">
+        <div class="page-header">
+          <h1 id="view-title">Мой день · 6Б</h1>
+          <div class="date-switcher">
+            <button class="btn-date active" onclick="setDate('today')">Сегодня</button>
+            <button class="btn-date" onclick="setDate('monday')">Понедельник</button>
+          </div>
         </div>
-      </header>
-
-      <div class="status-badge">
-        <span>★ Мой класс — откроется сразу</span>
+        <div class="status-badge">
+          <span style="color:var(--ac)">●</span> Мой класс — откроется сразу
+        </div>
+        <div class="alert-box">
+          Приходить к 09:45 — к 3-му уроку (обычно к 08:50)
+        </div>
+        <div class="lessons-container" id="lessons-list">
+          <div class="loader"><div class="spinner"></div><p>Загрузка расписания...</p></div>
+        </div>
       </div>
 
-      <div class="alert-box">
-        Приходить к 09:45 — к 3-му уроку (обычно к 08:50)
+      <div id="replacements-view" style="display:none;">
+        <h2>Замены</h2>
+        <p>Данные о заменах загружаются...</p>
       </div>
-
-      <!-- Сюда будет выводиться ошибка, если что-то не так -->
-      <div id="error-display"></div>
-
-      <div id="lessons-list" class="lessons-container">
-        <!-- Контент вкладок появится здесь -->
+      <div id="calls-view" style="display:none;">
+        <h2>Звонки</h2>
+        <p>Расписание звонков...</p>
+      </div>
+      <div id="teachers-view" style="display:none;">
+        <h2>Учителя</h2>
+        <p>Список учителей...</p>
       </div>
     </main>
-
-    <nav id="tabs">
-      <button data-tab="schedule" class="active">Расписание</button>
-      <button data-tab="subs">Замены</button>
-      <button data-tab="bells">Звонки</button>
-      <button data-tab="teachers">Учителя</button>
-    </nav>
   </div>
 
   <script>
-    /* ====== НАСТРОЙКИ ====== */
-    const CONFIG = {
-      // !!! ВСТАВЬ СЮДА СВОЙ ID ТАБЛИЦЫ !!!
-      // Он находится в ссылке между /d/ и /edit
-      SHEET_ID: '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4', 
+    // ================= НАСТРОЙКИ =================
+    // ВСТАВЬТЕ СЮДА ВАШ ID ТАБЛИЦЫ
+    const SHEET_ID = '17JkfJUVSPWQMlJ51H4uMtfeJCd9TmYq2BfTguhwIDB4'; 
+    const SHEET_NAME = 'Расписание'; // Имя вкладки в таблице
+    // =============================================
+
+    let allClasses = ;
+    let currentClass = '6Б';
+    let currentDate = new Date();
+
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+      initClassButtons();
+      loadSchedule();
+    });
+
+    // 1. Генерация кнопок классов
+    function initClassButtons() {
+      const container = document.getElementById('class-buttons');
+      // Примерный список классов. Лучше брать из таблицы, но для старта сделаем вручную
+      const classes = ['5А', '5Б', '6А', '6Б', '7А', '7Б', '8А', '8Б', '9А', '9Б', '10А', '11А'];
       
-      SHEETS: { 
-        schedule: 'Расписание', // Название листа в таблице (внизу экрана)
-        subs: 'Замены', 
-        bells: 'Звонки' 
-      },
-      DAYS: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
-      DAYS_SHORT: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
-      CACHE_MINUTES: 5
-    };
-
-    const \$ = s => document.querySelector(s);
-    let DATA = null;
-    
-    // Состояние приложения
-    let state = {
-      tab: 'schedule',
-      klass: localStorage.getItem('klass') || '',
-      day: -1,
-      teacher: localStorage.getItem('teacher') || ''
-    };
-
-    /* ---------- Загрузка данных ---------- */
-    function norm(v) {
-      if (typeof v === 'string' && v.startsWith('Date(')) {
-        const p = v.slice(5, -1).split(',').map(Number);
-        return String(p).padStart(2, '0') + '.' + String(p + 1).padStart(2, '0') + '.' + p;
-      }
-      return v;
-    }
-
-    let cbCounter = 0;
-    function fetchSheet(name) {
-      return new Promise((resolve, reject) => {
-        const cb = 'sch_cb_' + Date.now() + '_' + (cbCounter++);
-        const url = 'https://docs.google.com/spreadsheets/d/' + CONFIG.SHEET_ID +
-          '/gviz/tq?tqx=out:json;responseHandler:' + cb +
-          '&headers=1&sheet=' + encodeURIComponent(name) + '&_=' + Date.now();
-        const s = document.createElement('script');
-        const fail = () => { cleanup(); reject(new Error('Нет связи с Google или неверный ID')); };
-        const cleanup = () => { clearTimeout(timer); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); };
-        const timer = setTimeout(fail, 15000);
-        window[cb] = json => {
-          cleanup();
-          try {
-            if (json.status !== 'ok') throw new Error('Ошибка доступа к таблице (проверьте доступ "Читатель")');
-            const cols = json.table.cols.map(c => (c.label || '').trim());
-            const rows = json.table.rows.map(r => {
-              const row = {};
-              cols.forEach((c, i) => { row[c] = r.c && r.c[i] ? norm(r.c[i].v) : ''; });
-              return row;
-            }).filter(r => Object.values(r).some(v => v !== ''));
-            resolve(rows);
-          } catch (e) { reject(e); }
-        };
-        s.onerror = fail;
-        s.src = url;
-        document.head.appendChild(s);
+      classes.forEach(cls => {
+        const btn = document.createElement('button');
+        btn.className = 'class-btn';
+        btn.textContent = cls;
+        btn.onclick = () => selectClass(cls);
+        if (cls === currentClass) btn.classList.add('active');
+        container.appendChild(btn);
       });
     }
 
-    async function loadData(force) {
-      const saved = JSON.parse(localStorage.getItem('data') || 'null');
-      if (!force && saved && Date.now() - saved.t < CONFIG.CACHE_MINUTES * 60 * 1000) {
-        DATA = saved.d;
-        render();
-        return;
-      }
+    function selectClass(cls) {
+      currentClass = cls;
+      document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      loadSchedule();
+    }
+
+    // 2. Загрузка данных из Google Sheets
+    async function loadSchedule() {
+      const listEl = document.getElementById('lessons-list');
+      listEl.innerHTML = '<div class="loader"><div class="spinner"></div><p>Загрузка данных...</p></div>';
+
       try {
-        const [schedule, subs, bells] = await Promise.all([
-          fetchSheet(CONFIG.SHEETS.schedule),
-          fetchSheet(CONFIG.SHEETS.subs),
-          fetchSheet(CONFIG.SHEETS.bells)
-        ]);
-        DATA = { schedule, subs, bells };
-        localStorage.setItem('data', JSON.stringify({ d: DATA, t: Date.now() }));
-        render();
-      } catch (e) {
-        console.error('Ошибка загрузки данных:', e);
-        // Выводим ошибку прямо на экран, чтобы ты её видел
-        \$('#error-display').innerHTML = `
+        // Формируем URL для публичного доступа к CSV
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${SHEET_NAME}`;
+        
+        const response = await fetch(url);
+        
+        if (!response.ok) throw new Error('Не удалось получить данные от Google Sheets. Проверьте ID таблицы и доступ.');
+        
+        const text = await response.text();
+        const rows = text.split('\n').slice(1); // Пропускаем заголовок
+        
+        const lessons = ;
+        
+        rows.forEach(row => {
+          if (!row.trim()) return;
+          const cols = row.split(',');
+          // Ожидаемый формат CSV: Класс,День,Номер,Время,Предмет,Кабинет,Учитель
+          if (cols.length >= 7) {
+            const lesson = {
+              class: cols.trim(),
+              day: cols.trim(), [1](https://htmlacademy.ru/blog/js/unexpected-token)
+              num: cols.trim(), [2](https://www.yaklass.ru/SchoolProfile/6562e146-9678-4201-82fd-5b42e37395ef)
+              time: cols.trim(), [3](https://archiveofourown.org/)
+              subject: cols.trim(), [4](https://thecode.media/uncaughtsyntaxerror-unexpected-token/)
+              room: cols.trim(), [5](https://tver-edun.ru/ob-organizatsii/regionalnye-organizatsii/shkoly/37-mbou-sosh-42/)
+              teacher: cols.trim() [6](https://gitverse.ru/)
+            };
+            lessons.push(lesson);
+          }
+        });
+
+        renderLessons(lessons);
+
+      } catch (error) {
+        console.error(error);
+        listEl.innerHTML = `
           <div class="error-box">
-            <strong>Ошибка загрузки данных!</strong><br>
-            Возможные причины:<br>
-            1. Неверный ID таблицы в коде (строка SHEET_ID).<br>
-            2. Таблица не открыта для общего доступа (нужно "Читатель").<br>
-            3. Названия колонок в таблице не совпадают с кодом.<br>
-            <br>
-            <small>Подробности смотри в консоли браузера (F12 -> Console)</small>
+            <strong>Ошибка загрузки:</strong> \${error.message}<br>
+            <small>1. Проверьте, что в переменной SHEET_ID указан правильный ID.<br>
+            2. Убедитесь, что таблица доступна для "Всех, у кого есть ссылка" (роль Читатель).</small>
           </div>
         `;
       }
     }
 
-    /* ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---------- */
-    function todayName() { return CONFIG.DAYS[(new Date().getDay() + 6) % 7]; }
-    function todayStr() { return new Date().toLocaleDateString('ru-RU'); }
-    function parseDate(s) { const p = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return p ? new Date(+p, +p - 1, +p) : null; }
-    
-    function getClasses() {
-      if (!DATA || !DATA.schedule) return ;
-      return [...new Set(DATA.schedule.map(r => r['Класс']).filter(Boolean))].sort();
-    }
-
-    function renderClassGrid() {
-      const grid = \$('#class-grid');
-      const classes = getClasses();
+    // 3. Отрисовка уроков
+    function renderLessons(lessons) {
+      const listEl = document.getElementById('lessons-list');
+      const todayDay = currentDate.getDay(); // 0=Вс, 1=Пн...
+      const dayNames = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+      const currentDayName = dayNames[todayDay];
       
-      if (classes.length === 0) {
-        grid.innerHTML = '<p style="color:#aaa; font-size:0.9rem;">Загрузка...</p>';
+      document.getElementById('view-title').textContent = `Мой день · \${currentClass}`;
+
+      const filtered = lessons.filter(l => l.class === currentClass && l.day === currentDayName);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="alert-box">На сегодня нет уроков для этого класса (или данные не совпадают с таблицей).</div>';
         return;
       }
 
-      if (!state.klass) state.klass = classes; // Выбираем первый класс по умолчанию
-
-      grid.innerHTML = classes.map(klass => {
-        const isActive = (klass === state.klass);
-        return `<button class="class-btn ${isActive ? 'active' : ''}" data-klass="${klass}">\${klass}</button>`;
-      }).join('');
-
-      document.querySelectorAll('.class-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const newKlass = btn.dataset.klass;
-          state.klass = newKlass;
-          localStorage.setItem('klass', newKlass);
-          \$('#page-title').textContent = `Мой день · \${newKlass}`;
-          render();
-        });
-      });
+      listEl.innerHTML = filtered.map(l => `
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-num">Урок \${l.num}</div>
+            <div class="lesson-time">\${l.time}</div>
+            <div class="lesson-subject">\${l.subject}</div>
+            <div class="lesson-room">Кабинет \${l.room}</div>
+          </div>
+          <div style="text-align:right; color:#888; font-size:0.8rem;">
+            \${l.teacher}
+          </div>
+        </div>
+      `).join('');
     }
 
-    function dayTabs(active) {
-      const now = CONFIG.DAYS.indexOf(todayName());
-      return '<div class="days">' + CONFIG.DAYS_SHORT.map((d, i) =>
-        '<button class="day ' + (i === active ? 'on' : '') + (i === now ? ' today' : '') +
-        '" data-day="' + i + '">' + d + '</button>').join('') + '</div>';
-    }
-
-    /* ---------- ОТРИСОВКА КОНТЕНТА ---------- */
-    
-    function renderSchedule() {
-      if (!state.klass) return;
+    // Переключение вкладок
+    function switchTab(tab) {
+      document.querySelectorAll('#schedule-view, #replacements-view, #calls-view, #teachers-view').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
       
-      if (state.day < 0) state.day = Math.max(0, CONFIG.DAYS.indexOf(todayName()));
-      const day = CONFIG.DAYS[state.day];
-      
-      const lessons = DATA.schedule
-        .filter(r => r['Класс'] == state.klass && r['День'] == day)
-        .sort((a, b) => (Number(a['№']) || 99) - (Number(b['№']) || 99));
-      
-      const subs = DATA.subs.filter(r => r['Дата'] == todayStr() && r['Класс'] == state.klass);
-      
-      const target = \$('#lessons-list');
-      
-      target.innerHTML =
-        dayTabs(state.day) +
-        (lessons.length
-          ? '<table><thead><tr><th>№</th><th>Время</th><th>Урок</th><th>Кабинет</th></tr></thead><tbody>' +
-            lessons.map(l =>
-              '<tr class="' + (subs.some(s => String(s['№ урока']) == String(l['№'])) ? 'repl' : '') + '">' +
-              '<td>' + (l['№'] || '') + '</td><td>' + (l['Время'] || '') + '</td>' +
-              '<td>' + (l['Предмет'] || '') + '</td><td>' + (l['Кабинет'] || '') + '</td></tr>').join('') +
-            '</tbody></table>'
-          : '<p class="note">В этот день уроков нет</p>') +
-        (subs.length
-          ? '<h3>Замены на сегодня:</h3><ul>' + subs.map(s => '<li>' + s['Предмет'] + ' → ' + s['Новый предмет'] + ' (каб. ' + s['Кабинет'] + ')</li>').join('') + '</ul>'
-          : '');
-    }
-
-    function renderSubs() {
-      const today = todayStr();
-      const subs = DATA.subs.filter(r => r['Дата'] == today);
-      const target = \$('#lessons-list');
-      target.innerHTML = subs.length 
-        ? '<ul>' + subs.map(s => `<li><strong>${s['Класс']}</strong>: ${s['Предмет']} → ${s['Новый предмет']} (каб. ${s['Кабинет']})</li>`).join('') + '</ul>'
-        : '<p>На сегодня замен нет.</p>';
-    }
-
-    function renderBells() {
-      const bells = DATA.bells;
-      const target = \$('#lessons-list');
-      if (!bells.length) {
-        target.innerHTML = '<p>Сетка звонков не загружена.</p>';
-        return;
+      if (tab === 'schedule') {
+        document.getElementById('schedule-view').style.display = 'block';
+        event.target.classList.add('active');
+      } else if (tab === 'replacements') {
+        document.getElementById('replacements-view').style.display = 'block';
+        event.target.classList.add('active');
+      } else if (tab === 'calls') {
+        document.getElementById('calls-view').style.display = 'block';
+        event.target.classList.add('active');
+      } else if (tab === 'teachers') {
+        document.getElementById('teachers-view').style.display = 'block';
+        event.target.classList.add('active');
       }
-      target.innerHTML = '<table><thead><tr><th>Урок</th><th>Начало</th><th>Конец</th></tr></thead><tbody>' +
-        bells.map(b => `<tr><td>${b['№']}</td><td>${b['Начало']}</td><td>\${b['Конец']}</td></tr>`).join('') +
-        '</tbody></table>';
     }
 
-    function renderTeachers() {
-      \$('#lessons-list').innerHTML = '<p>Раздел "Учителя" в разработке. Здесь будет список педагогов.</p>';
+    function setDate(type) {
+      if (type === 'today') {
+        currentDate = new Date();
+      } else if (type === 'monday') {
+        const now = new Date();
+        const day = now.getDay();
+        const diff = day <= 1 ? 1 - day : 8 - day;
+        currentDate = new Date(now.getDate() + diff);
+      }
+      loadSchedule();
     }
-
-    function render() {
-      renderClassGrid();
-      
-      const tab = state.tab;
-      if (tab === 'schedule') renderSchedule();
-      else if (tab === 'subs') renderSubs();
-      else if (tab === 'bells') renderBells();
-      else if (tab === 'teachers') renderTeachers();
-    }
-
-    // Инициализация
-    document.querySelectorAll('nav#tabs button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.tab = btn.dataset.tab;
-        render();
-      });
-    });
-
-    document.getElementById('refresh').addEventListener('click', () => loadData(true));
-
-    // Запуск
-    loadData();
   </script>
 </body>
 </html>
