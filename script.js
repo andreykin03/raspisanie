@@ -11,44 +11,44 @@ async function loadScheduleData() {
 
         if (data.error) {
             console.error('Ошибка от скрипта:', data.error);
-            alert('Не удалось загрузить расписание. Проверь консоль (F12).');
+            document.getElementById('schedule-output').innerHTML = '<p style="color:red">Ошибка загрузки данных. Проверьте консоль.</p>';
             return;
         }
 
         scheduleData = data;
-        console.log('✅ Данные успешно загружены! Всего строк:', scheduleData.length);
+        console.log('✅ Данные успешно загружены! Строк:', scheduleData.length);
         
-        // Проверка структуры (для отладки)
+        // Для отладки: выводим заголовки в консоль
         if (scheduleData.length > 0) {
-            console.log('Первая строка (заголовки):', scheduleData);
+            console.log('Заголовки таблицы:', scheduleData);
         }
     } catch (error) {
         console.error('❌ Ошибка сети:', error);
-        alert('Ошибка соединения. Проверь ссылку в script.js.');
+        document.getElementById('schedule-output').innerHTML = '<p style="color:red">Ошибка соединения с таблицей.</p>';
     }
 }
 
 // --- ГЛАВНАЯ ФУНКЦИЯ: ВЫБОР КЛАССА ---
 function selectClass(className) {
     if (scheduleData.length === 0) {
-        alert('Данные еще не загрузились. Обнови страницу.');
+        alert('Данные еще не загрузились. Обновите страницу (F5).');
         return;
     }
 
     // 1. Ищем индекс колонки для этого класса
-    // Мы ищем точное совпадение в первой строке (заголовках)
+    // Ищем точное совпадение названия класса в первой строке (заголовках)
     const headers = scheduleData;
     const colIndex = headers.indexOf(className);
 
     if (colIndex === -1) {
         console.warn(`Класс "\${className}" не найден в первой строке таблицы!`);
-        alert(`Расписание для ${className} не найдено. Проверь, есть ли "${className}" в ячейках C1, D1... таблицы.`);
+        alert(`Расписание для ${className} не найдено. Проверьте, есть ли "${className}" в ячейках C1, D1... таблицы.`);
         return;
     }
 
-    // 2. Формируем расписание, адаптируясь под твою структуру таблицы
+    // 2. Формируем расписание
     const scheduleList = ;
-    let currentDay = ''; // Переменная для хранения текущего дня (так как в таблице он часто только в первой ячейке)
+    let currentDay = ''; // Переменная для хранения текущего дня
 
     // Проходим по всем строкам, начиная со второй (индекс 1)
     for (let i = 1; i < scheduleData.length; i++) {
@@ -57,28 +57,24 @@ function selectClass(className) {
         // Защита от пустых строк
         if (!row || row.length < 2) continue;
 
-        // --- ЛОГИКА ДЛЯ ТВОЕЙ ТАБЛИЦЫ ---
+        // --- ЛОГИКА ПОД ТВОЮ ТАБЛИЦУ ---
         
-        // В твоей таблице:
-        // Колонка A (индекс 0): День недели (понедельник, вторник...) ИЛИ пусто
-        // Колонка B (индекс 1): Номер урока (1, 2, 3...) ИЛИ пусто
+        // Колонка A (индекс 0): День недели (понедельник, вторник...)
+        // Колонка B (индекс 1): Номер урока (1, 2, 3...)
         // Колонка [colIndex]: Предмет для конкретного класса
         
-        const dayCell = row;       // Ячейка с днем
-        const lessonNumCell = row; // Ячейка с номером урока
-        const subjectCell = row[colIndex]; // Ячейка с предметом
+        const dayCell = row;       
+        const lessonNumCell = row; 
+        const subjectCell = row[colIndex]; 
 
         // Если в ячейке дня есть текст, обновляем текущий день
         if (dayCell && dayCell.trim() !== '') {
             currentDay = dayCell.trim();
         }
 
-        // Если есть номер урока И есть предмет (или даже если предмета нет, но урок есть)
-        // Мы показываем урок, только если есть номер урока
+        // Если есть номер урока, формируем строку расписания
         if (lessonNumCell && lessonNumCell.trim() !== '') {
-            const subjectText = subjectCell ? subjectCell : '—'; // Если предмета нет, ставим прочерк
-            
-            // Добавляем в список
+            const subjectText = subjectCell ? subjectCell : '—'; 
             scheduleList.push(`${currentDay}, урок ${lessonNumCell}: \${subjectText}`);
         }
     }
@@ -87,7 +83,7 @@ function selectClass(className) {
     const outputDiv = document.getElementById('schedule-output');
     
     if (!outputDiv) {
-        console.error('❌ Элемент с id="schedule-output" не найден в HTML! Добавь его в index.html.');
+        console.error('❌ Элемент с id="schedule-output" не найден в HTML!');
         return;
     }
 
