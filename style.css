@@ -493,5 +493,89 @@ select:focus {
   box-shadow: 0 4px 12px rgba(79, 172, 254, 0.5);
   transform: scale(1.05);
 }
+.dashboard-card {
+  background-color: #1a2a4a; /* Тёмно-синий фон как на референсе */
+  color: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  max-width: 800px;
+  margin: 20px auto;
+}
+
+.card-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.dashboard-card h1 {
+  font-size: 2.2rem;
+  line-height: 1.2;
+  margin: 0 0 20px 0;
+  font-weight: 700;
+}
+
+.clock-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.date-text, .time-text {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: #cccccc;
+}
+
+.clock-status {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #ffffff;
+  padding: 10px 20px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 50px;
+  display: inline-block;
+}
+
+.card-instruction {
+  text-align: center;
+  color: #b0c4de;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+  gap: 10px;
+  justify-content: center;
+}
+
+.class-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: none;
+  padding: 12px 8px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.class-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.class-btn.active {
+  background-color: #ffd700; /* Золотой цвет для выбранного класса */
+  color: #000000;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
 
  
