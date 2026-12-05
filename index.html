@@ -336,6 +336,36 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js"></script><script>
+    function checkWeekend() {
+        const statusBlock = document.getElementById('weekend-status');
+        const statusText = document.getElementById('weekend-text');
+        const statusDot = statusBlock.querySelector('.status-dot');
+        
+        const now = new Date();
+        const day = now.getDay(); // 0 = Воскресенье, 1 = Понедельник, ..., 6 = Суббота
+        
+        // Праздничные дни (массив дат в формате "MM-DD", например "01-01" - Новый год)
+        // Сюда можно добавить любые даты, когда школа не работает
+        const holidays = ["01-01", "05-09", "12-06"]; 
+        const monthDay = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+
+        let isHoliday = holidays.includes(monthDay);
+
+        // Логика: Выходной если Суббота (6), Воскресенье (0) ИЛИ праздник
+        if (day === 6 || day === 0 || isHoliday) {
+            statusText.textContent = "Сегодня выходной";
+            statusDot.style.backgroundColor = "#ef4444"; // Красный цвет
+            statusBlock.style.color = "#dc2626";       // Красный текст
+        } else {
+            statusText.textContent = "Сегодня учебный день";
+            statusDot.style.backgroundColor = "#10b981"; // Зеленый цвет
+            statusBlock.style.color = "#059669";       // Зеленый текст
+        }
+    }
+
+    // Запускаем проверку сразу при загрузке страницы
+    checkWeekend();
+</script>
 </body>
 </html>
