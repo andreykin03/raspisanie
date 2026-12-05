@@ -249,17 +249,15 @@
             <a href="#" class="nav-link">Расписание</a>
             <a href="#" class="nav-link">Изменения</a>
             <a href="#" class="nav-link">Учителям</a>
-        </nav>
-
-        <div class="header-right">
-            <div class="status-badge">
-                <span class="status-dot"></span>
-                <span>Сегодня выходной</span>
-            </div>
-            <button class="contact-btn">Связаться со школой</button>
-        </div>
-    </header>
-
+        </nav><div class="header-right">
+    <!-- Новый блок статуса с ID для управления из JS -->
+    <div id="weekend-status" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="weekend-text">Загрузка...</span>
+    </div>
+    
+    <button class="contact-btn">Связаться со школой</button>
+</div>
     <!-- ОСНОВНОЙ КОНТЕНТ -->
     <div class="container">
         <!-- ЛЕВАЯ ПАНЕЛЬ: Кнопки ВСЕХ классов -->
