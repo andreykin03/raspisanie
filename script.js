@@ -225,3 +225,5 @@ updateClock();
 
 // 2. Обновляем таймер каждую секунду
 setInterval(updateClock, 1000);
+}
+}
