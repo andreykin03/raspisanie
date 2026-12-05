@@ -5,6 +5,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxjm1cHS3hF125BBVQ-
 let scheduleData = null;
 let selectedClass = null;
 let selectedDay = null;
+
 // --- ЗВОНКИ (в минутах от 00:00) ---
 const schoolSchedule = [
     { start: 510, end: 555, name: '1-й урок' },  // 8:30 - 9:10
@@ -16,6 +17,7 @@ const schoolSchedule = [
     { start: 840, end: 885, name: '7-й урок' },  // 14:10 - 14:50
     { start: 900, end: 940, name: '8-й урок' }   // 15:00 - 15:40
 ];
+
 const WEEK_DAYS = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница'];
 
 // Нормализация: убираем пробелы и приводим к верхнему регистру,
@@ -37,6 +39,7 @@ async function fetchSchedule() {
             scheduleData = data;
         }
     } catch (e) {
+        console.error('Ошибка загрузки расписания:', e);
         scheduleData = null;
     }
 }
@@ -121,17 +124,52 @@ function findClassColumn(className) {
 
 // --- СБОРКА УРОКОВ КЛАССА НА ДЕНЬ ---
 function getLessonsForDay(className, dayName) {
-    const col = findClassColumn(className);
-    if (col === -1) return null;
+    // В твоём формате JSON колонка класса не нужна: предметы идут подряд в строке.
+    // Мы просто ищем строку с нужным днём и берём все предметы из неё.
+    const lessons = ;
 
-    const lessons = [];
     for (const row of scheduleData.rows) {
-        if (norm(row[0]) !== norm(dayName)) continue;
+        // row — день недели, например "понедельник"
+        if (norm(row) !== norm(dayName)) continue;
 
-        const subject = row[col];
+        // row — номер урока (цифра 1), мы его игнорируем для нумерации,
+        // потому что будем нумеровать предметы по порядку.
+        // row и далее — предметы для всех классов подряд.
+
+        // Нам нужно найти позицию предмета для выбранного класса.
+        // Для этого ищем индекс колонки класса в заголовках.
+        const col = findClassColumn(className);
+        if (col === -1) continue;
+
+        // В твоём JSON предметы идут подряд, начиная с индекса 2.
+        // То есть предмет для класса с индексом col будет в row[col + 2]?
+        // Нет: судя по твоему JSON, заголовки уже включают все классы,
+        // а в строках row — это первый предмет для первого класса в заголовках.
+        // Поэтому предмет для нужного класса будет в row[col + 2] — если col это индекс в headers.
+        // Но в твоём JSON структура такая:
+        // headers: ["", "5А", "5Б", "5В", "5Г", ...]
+        // rows: ["понедельник", 1, "Разговоры...", "Разговоры...", "Разговоры...", ...]
+        // То есть row соответствует headers (5А), row -> headers (5Б) и т.д.
+        // Значит, предмет для класса с индексом col в headers будет в row[col + 1].
+
+        const subjectIndex = col + 1;
+        const subject = row[subjectIndex];
+
         if (!subject || !String(subject).trim()) continue;
 
-        const num = parseInt(row[1], 10);
+        // Номер урока мы не берём из row, а считаем по порядку появления предметов.
+        // Но так как у нас один предмет на строку, мы можем просто использовать счётчик.
+        // Однако в текущей структуре у тебя одна строка на день, и в ней все предметы подряд.
+        // Значит, нам нужно перебрать все предметы в строке и сопоставить их с номерами уроков.
+        // Но в твоём JSON в одной строке для дня все предметы для всех классов идут подряд.
+        // Это значит, что для одного класса в одной строке будет только один предмет.
+        // Поэтому мы не можем получить несколько уроков из одной строки.
+        // Скорее всего, в твоей таблице каждая строка — это один урок.
+        // Тогда row — день, row — номер урока, row — предмет для 5А, row — для 5Б и т.д.
+        // Значит, для выбранного класса предмет будет в row[col + 1].
+        // А номер урока — в row.
+
+        const num = parseInt(row, 10);
         let time = '';
         if (num >= 1 && num <= schoolSchedule.length) {
             const p = schoolSchedule[num - 1];
@@ -140,6 +178,9 @@ function getLessonsForDay(className, dayName) {
 
         lessons.push({ num: num, time: time, name: String(subject).trim() });
     }
+
+    // Сортируем уроки по номеру
+    lessons.sort((a, b) => a.num - b.num);
     return lessons;
 }
 
@@ -183,11 +224,11 @@ function renderSchedule() {
                 'В этот день уроков нет</div>';
     } else {
         html += lessons.map(l => `
-            <div class="lesson-item">
-                <div class="lesson-num">${l.num}</div>
-                <div class="lesson-info">
-                    <div class="lesson-time">${l.time}</div>
-                    <div class="lesson-name">${l.name}</div>
+            <div class="lesson-item" style="display:flex; align-items:center; gap:12px; padding:8px 12px; border-bottom:1px solid #f3f4f6;">
+                <div class="lesson-num" style="font-weight:700; color:#15233F; min-width:24px; text-align:center;">\${l.num}</div>
+                <div class="lesson-info" style="flex:1;">
+                    <div class="lesson-time" style="font-size:13px; color:#6b7280;">\${l.time}</div>
+                    <div class="lesson-name" style="font-weight:500; color:#1f2937;">\${l.name}</div>
                 </div>
             </div>
         `).join('');
@@ -201,10 +242,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateTimer();
     setInterval(updateTimer, 60000);
 
-   // Сегодняшний день (в субботу и воскресенье показываем понедельник)
-let d = new Date().getDay();
-if (d === 0 || d === 6) d = 1;
-selectedDay = WEEK_DAYS[d - 1];
+    // Сегодняшний день (в субботу и воскресенье показываем понедельник)
+    let d = new Date().getDay();
+    if (d === 0 || d === 6) d = 1;
+    selectedDay = WEEK_DAYS[d - 1];
 
     // Сначала показываем загрузку, потом грузим таблицу и рисуем
     selectClass('5А');
