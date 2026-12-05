@@ -202,10 +202,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateTimer();
     setInterval(updateTimer, 60000);
 
-    // Сегодняшний день (в воскресенье показываем понедельник)
-    let d = new Date().getDay();
-    if (d === 0) d = 1;
-    selectedDay = WEEK_DAYS[d - 1];
+   // Сегодняшний день (в субботу и воскресенье показываем понедельник)
+let d = new Date().getDay();
+if (d === 0 || d === 6) d = 1;
+selectedDay = WEEK_DAYS[d - 1];
 
     // Сначала показываем загрузку, потом грузим таблицу и рисуем
     selectClass('5А');
