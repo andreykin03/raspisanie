@@ -79,23 +79,23 @@
             <input type="text" placeholder="Поиск..." style="width: 100%; background: transparent; border: none; color: white; outline: none;">
         </div>
     </header>
-
-    <div class="main-container">
-        <div class="sidebar">
-           <div class="card">
-  <div class="greeting">
-    <h1>Привет! Что у тебя сегодня?</h1>
-    <!-- Сюда добавим часы и таймер -->
-    <div class="live-clock">
-      <div class="clock-date" id="current-date">00.00.2000</div>
-      <div class="clock-time" id="current-time">00:00</div>
-      <div class="clock-status" id="clock-status">Ожидание...</div>
-    </div>
-  </div>
+    <div class="welcome-box">
+  <h1>Привет! Что у тебя сегодня?</h1>
   
-  <!-- Текст-подсказка оставим ниже, но уже без привязки к выбору класса -->
-  <p style="margin: 0 0 12px 0; color: rgba(255, 255, 255, 0.85); font-size: 14px;">
-    Выберите класс, чтобы увидеть расписание.
+  <!-- 1. Элемент для даты -->
+  <span id="current-date" style="font-size: 1.2em; color: #aaa;">00.00.2000</span>
+  <br>
+  <!-- 2. Элемент для времени -->
+  <span id="current-time" style="font-size: 1.2em; color: #aaa;">00:00</span>
+  <br>
+  <br>
+  <!-- 3. Элемент для статуса (До конца урока...) -->
+  <div id="clock-status" class="clock-status">Ожидание...</div>
+  
+  <p>Выберите класс, чтобы увидеть расписание.</p>
+  
+  <!-- Кнопки классов... -->
+</div>
   </p> <!-- Сетка кнопок классов -->
 <div class="classes-container">
   <!-- 5-е классы -->
