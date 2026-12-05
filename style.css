@@ -123,3 +123,11 @@
     transform: translateY(-2px);
     box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 }
+/* Кнопка-ссылка "Связаться со школой": сохраняем дизайн кнопки */
+a.contact-btn,
+a.btn-contact {
+    text-decoration: none;   /* убрать подчёркивание */
+    color: inherit;          /* взять цвет из стилей кнопки, не синий */
+    cursor: pointer;
+}
+
