@@ -208,20 +208,19 @@ function displaySchedule(className) {
   });
 
   container.appendChild(table);
-  function selectClass(btn, className) {
-  // 1. Снимаем класс 'active' со ВСЕХ кнопок с классом .class-btn
+ function selectClass(btn, className) {
+  // 1. Снимаем класс 'active' со ВСЕХ кнопок
   const allButtons = document.querySelectorAll('.class-btn');
   allButtons.forEach(button => button.classList.remove('active'));
 
-  // 2. Добавляем класс 'active' ТОЙ кнопке, на которую нажали.
-  // Аргумент 'btn' приходит сюда из HTML (это и есть нажатая кнопка)
+  // 2. Добавляем класс 'active' нажатой кнопке (она пришла как аргумент 'btn')
   if (btn) {
     btn.classList.add('active');
   }
 
-  // 3. Загружаем расписание для выбранного класса.
-  // ВАЖНО: Убедись, что функция loadSchedule у тебя действительно есть в этом файле!
-  // Если она называется иначе (например, displaySchedule), замени имя здесь.
+  // 3. Вызываем функцию загрузки расписания
+  // ВАЖНО: Если твоя функция называется не loadSchedule, а, например, displaySchedule,
+  // замени loadSchedule на правильное имя ниже.
   if (typeof loadSchedule === 'function') {
     loadSchedule(className);
   } else {
