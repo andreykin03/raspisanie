@@ -374,6 +374,46 @@ select:focus {
     border-color: #ffffff;
     box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
 }
+.live-clock {
+  margin-top: 15px;
+  text-align: center;
+  font-family: inherit;
+}
+
+.clock-date {
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.clock-time {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  letter-spacing: 1px;
+}
+
+.clock-status {
+  margin-top: 8px;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background-color: #f0f0f0;
+  color: #555;
+}
+
+/* Цвет для статуса "уроки закончились" */
+.clock-status.finished {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+/* Цвет для статуса "до урока осталось..." */
+.clock-status.countdown {
+  background-color: #fff3e0;
+  color: #e65100;
+}
+
 
 
 
