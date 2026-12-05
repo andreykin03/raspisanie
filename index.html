@@ -396,29 +396,36 @@
                     textEl.innerHTML = "Вне учебного времени";
                 }
             }
-        }
+        }    <!-- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ -->
+    <script>
+        let currentDateType = 'today'; // Добавь эту переменную, если её нет в script.js
 
-
-
-        // ================= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =================
         function setDateType(type) {
             currentDateType = type;
-            renderSchedule(); 
+            renderSchedule(); // Убедись, что эта функция есть в script.js
         }
 
         function switchTab(tabName) {
+            // Снимаем класс active со всех кнопок
             document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
-            event.target.classList.add('active');
             
+            // Добавляем класс active нажатой кнопке (ИСПРАВЛЕНО: classList с большой L)
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+
             const container = document.getElementById('schedule-container');
+            if (!container) return;
+
             if (tabName === 'schedule') {
                 renderSchedule();
             } else {
-                container.innerHTML = `<div class="loading-state">Вкладка "\${tabName}" в разработке...</div>`;
+                container.innerHTML = `<div class="loading-state">Вкладка "\${tabName}" в разработке…</div>`;
             }
         }
     </script>
-            <script src="script.js"></script>
+
+    <!-- Подключаем внешний скрипт ТОЛЬКО ОДИН РАЗ -->
+    <script src="script.js"></script>
 </body>
 </html>
-<script src="script.js"></script>
