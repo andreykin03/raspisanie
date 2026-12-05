@@ -110,15 +110,15 @@ function updateTimer() {
     const minutes = now.getMinutes();
     const totalMinutes = hours * 60 + minutes;
 
-    // НАСТРОЙКА ВРЕМЕНИ УРОКОВ (Проверь цифры под свою школу!)
+    // НАСТРОЙКА ВРЕМЕНИ УРОКОВ (проверь под свою школу!)
     const periods = [
-        { start: 510, end: 555, name: '1-й урок' }, // 8:30 - 9:15
-        { start: 565, end: 610, name: '2-й урок' }, // 9:25 - 10:10
-        { start: 620, end: 665, name: '3-й урок' }, // 10:20 - 11:05
-        { start: 675, end: 720, name: '4-й урок' }, // 11:15 - 12:00
-        { start: 730, end: 775, name: '5-й урок' }, // 12:10 - 12:55
-        { start: 785, end: 830, name: '6-й урок' }, // 13:05 - 13:50
-        { start: 840, end: 885, name: '7-й урок' }  // 14:00 - 14:45
+        { start: 510, end: 555, name: '1-й урок' }, // 8:30 - 9:10
+        { start: 565, end: 610, name: '2-й урок' }, // 9:20 - 10:00
+        { start: 620, end: 665, name: '3-й урок' }, // 10:20 - 11:00
+        { start: 675, end: 720, name: '4-й урок' }, // 11:20 - 12:00
+        { start: 730, end: 775, name: '5-й урок' }, // 12:15 - 12:55
+        { start: 785, end: 830, name: '6-й урок' }, // 13:10 - 13:50
+        { start: 840, end: 885, name: '7-й урок' }  // 14:10 - 14:50
     ];
 
     let currentPeriod = null;
@@ -141,9 +141,9 @@ function updateTimer() {
     }
 
     const timerEl = document.getElementById('timer-minutes');
-    const textEl = document.querySelector('#timer-text'); // Ищем по ID
+    const textEl = document.getElementById('timer-text');
 
-    if (!timerEl || !textEl) return; // Если таймера нет на странице, выходим
+    if (!timerEl || !textEl) return;
 
     if (currentPeriod) {
         if (currentPeriod.name.includes('урок')) {
@@ -155,7 +155,10 @@ function updateTimer() {
             const diffMins = Math.ceil(diffMs / 1000 / 60);
             
             timerEl.textContent = diffMins > 0 ? diffMins : 0;
-            textEl.innerHTML = `Идет ${currentPeriod.name}<br>до звонка в ${Math.floor(currentPeriod.end / 60)}:\${String(currentPeriod.end % 60).padStart(2,'0')}`;
+            
+            const endHour = Math.floor(currentPeriod.end / 60);
+            const endMin = String(currentPeriod.end % 60).padStart(2, '0');
+            textEl.innerHTML = `Идет ${currentPeriod.name}<br>до звонка в ${endHour}:\${endMin}`;
         } else if (nextPeriod) {
             const startTime = new Date();
             startTime.setHours(Math.floor(nextPeriod.start / 60));
@@ -165,7 +168,10 @@ function updateTimer() {
             const diffMins = Math.ceil(diffMs / 1000 / 60);
 
             timerEl.textContent = diffMins > 0 ? diffMins : 0;
-            textEl.innerHTML = `Перемена<br>до начала ${nextPeriod.name} в ${Math.floor(nextPeriod.start / 60)}:\${String(nextPeriod.start % 60).padStart(2, '0')}`;
+            
+            const startHour = Math.floor(nextPeriod.start / 60);
+            const startMin = String(nextPeriod.start % 60).padStart(2, '0');
+            textEl.innerHTML = `Перемена<br>до начала ${nextPeriod.name} в ${startHour}:\${startMin}`;
         } else {
             timerEl.textContent = "0";
             textEl.innerHTML = "Уроки окончены";
@@ -176,11 +182,11 @@ function updateTimer() {
     }
 }
 
-// ================= ЗАПУСК =================
+// ЗАПУСК
 document.addEventListener('DOMContentLoaded', () => {
-    loadSchedule(); // Загружаем расписание
-    selectClass('5А'); // Выбираем класс по умолчанию
+    loadSchedule();
+    selectClass('5А');
     
-    updateTimer(); // Запускаем таймер сразу
-    setInterval(updateTimer, 60000); // Обновляем каждую минуту
+    updateTimer();
+    setInterval(updateTimer, 30000); // Обновляем каждую минуту (этого достаточно для минутного таймера)
 });
