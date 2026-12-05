@@ -646,7 +646,18 @@ select:focus {
 
 /* Стили для таблицы расписания */
 table { font-size: 0.95rem; }
-th, td { text-align: left; }
+th, td { text-align: left; }/* Гарантируем, что фон блока не станет белым */
+.timer-block {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Если вдруг цифры все равно станут белыми из-за наследования */
+#timer-minutes {
+    color: #3b82f6 !important;
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.6) !important;
+}
+
 
 
  
