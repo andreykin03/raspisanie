@@ -5,7 +5,6 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-
 let scheduleData = null;
 let selectedClass = null;
 let selectedDay = null;
-
 // --- ЗВОНКИ (в минутах от 00:00) ---
 const schoolSchedule = [
     { start: 510, end: 555, name: '1-й урок' },  // 8:30 - 9:10
@@ -14,9 +13,9 @@ const schoolSchedule = [
     { start: 675, end: 720, name: '4-й урок' },  // 11:20 - 12:00
     { start: 730, end: 775, name: '5-й урок' },  // 12:15 - 12:55
     { start: 785, end: 830, name: '6-й урок' },  // 13:10 - 13:50
-    { start: 840, end: 885, name: '7-й урок' }   // 14:10 - 14:50
+    { start: 840, end: 885, name: '7-й урок' },  // 14:10 - 14:50
+    { start: 900, end: 940, name: '8-й урок' }   // 15:00 - 15:40
 ];
-
 const WEEK_DAYS = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница'];
 
 // Нормализация: убираем пробелы и приводим к верхнему регистру,
