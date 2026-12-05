@@ -412,7 +412,52 @@ select:focus {
 .clock-status.countdown {
   background-color: #fff3e0;
   color: #e65100;
+}/* Контейнер для всей сетки кнопок */
+.classes-container {
+  display: flex;
+  flex-direction: column; /* Складываем строки друг под другом */
+  gap: 10px; /* Расстояние между строками (5А-5Б... и 6А-6Б...) */
+  margin-top: 15px;
 }
+
+/* Каждая строка (параллель) */
+.class-row {
+  display: flex;
+  justify-content: center; /* Центрируем кнопки в строке */
+  flex-wrap: wrap; /* Если экран узкий, кнопки перенесутся */
+  gap: 8px; /* Расстояние между кнопками в одной строке */
+}
+
+/* Сами кнопки */
+.class-btn {
+  background-color: rgba(255, 255, 255, 0.15); /* Полупрозрачный белый */
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 10px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  min-width: 60px; /* Фиксируем минимальную ширину, чтобы кнопки были одинаковыми */
+  text-align: center;
+}
+
+/* Эффект при наведении */
+.class-btn:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Эффект при выборе (активная кнопка) */
+.class-btn.active {
+  background-color: #4facfe; /* Твой синий цвет */
+  color: #000;
+  border-color: #4facfe;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(79, 172, 254, 0.4);
+}
+
 
 
 
