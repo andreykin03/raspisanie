@@ -128,3 +128,66 @@ function displaySchedule(className) {
       console.log("Данные расписания готовы к отображению");
   }
 }
+// === БАЗА ДАННЫХ РАСПИСАНИЯ (Прямо в коде) ===
+const schoolScheduleData = {
+  '5А': [
+    { day: 'Понедельник', lesson: 1, subject: 'Математика', room: '301' },
+    { day: 'Понедельник', lesson: 2, subject: 'Русский язык', room: '302' },
+    { day: 'Понедельник', lesson: 3, subject: 'Литература', room: '307' },
+    { day: 'Вторник', lesson: 1, subject: 'Английский', room: '205' },
+    { day: 'Вторник', lesson: 2, subject: 'Биология', room: '401' }
+    // Сюда можно добавить еще уроки для 5А
+  ],
+  '5Б': [
+    { day: 'Понедельник', lesson: 1, subject: 'Русский язык', room: '303' },
+    { day: 'Понедельник', lesson: 2, subject: 'Математика', room: '301' },
+    { day: 'Понедельник', lesson: 3, subject: 'Физкультура', room: 'Спортзал' }
+    // Сюда можно добавить еще уроки для 5Б
+  ],
+  '5В': [
+    { day: 'Понедельник', lesson: 1, subject: 'Литература', room: '307' },
+    { day: 'Понедельник', lesson: 2, subject: 'Математика', room: '301' }
+  ]
+  // Добавь сюда данные для других классов по аналогии
+};
+
+// === ФУНКЦИЯ ПОКАЗА РАСПИСАНИЯ ===
+function showSchedule(className, btnElement) {
+  const container = document.getElementById('schedule-container');
+  if (!container) return;
+
+  // 1. Подсветка кнопки
+  const allBtns = document.querySelectorAll('.class-btn');
+  allBtns.forEach(b => b.classList.remove('active'));
+  if (btnElement) btnElement.classList.add('active');
+
+  // 2. Проверка: есть ли данные для этого класса?
+  if (!schoolScheduleData[className]) {
+    container.innerHTML = '<p style="color: #666;">Для класса ' + className + ' расписание пока не добавлено.</p>';
+    return;
+  }
+
+  // 3. Генерация таблицы
+  let html = '<h3>Расписание для ' + className + '</h3>';
+  html += '<table style="width:100%; border-collapse: collapse; margin-top: 15px;">';
+  html += '<thead><tr style="background-color: #1a2a4a; color: white;">';
+  html += '<th style="padding: 12px; border: 1px solid #ddd;">День</th>';
+  html += '<th style="padding: 12px; border: 1px solid #ddd;">Урок</th>';
+  html += '<th style="padding: 12px; border: 1px solid #ddd;">Предмет</th>';
+  html += '<th style="padding: 12px; border: 1px solid #ddd;">Кабинет</th>';
+  html += '</tr></thead><tbody>';
+
+  // Выводим только данные для выбранного класса
+  schoolScheduleData[className].forEach(item => {
+    html += '<tr style="background-color: #f9f9f9;">';
+    html += '<td style="padding: 10px; border: 1px solid #ddd;">' + item.day + '</td>';
+    html += '<td style="padding: 10px; border: 1px solid #ddd;">' + item.lesson + '</td>';
+    html += '<td style="padding: 10px; border: 1px solid #ddd;">' + item.subject + '</td>';
+    html += '<td style="padding: 10px; border: 1px solid #ddd;">' + item.room + '</td>';
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  
+  container.innerHTML = html;
+}
