@@ -1,3 +1,6 @@
+const dateEl = document.getElementById('current-date');
+const timeEl = document.getElementById('current-time');
+const statusEl = document.getElementById('clock-status');
 // === НАСТРОЙКИ ===
 const schoolSchedule = {
   startTime: "08:00",
