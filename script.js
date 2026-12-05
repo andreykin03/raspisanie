@@ -104,25 +104,45 @@ function updateClock() {
   }
 }
 
-// Запускаем таймер сразу и потом каждую секунду
-updateClock();
+// --- 1. ТАЙМЕР (Исправленная версия) ---
+function updateClock() {
+  const now = new Date();
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  const timeString = `${hours}:${minutes}:\${seconds}`;
+  
+  const clockEl = document.getElementById('clock-status');
+  if (clockEl) {
+    clockEl.textContent = timeString;
+  }
+// Запускаем таймер сразу при загрузке скрипта
+updateClock(); 
 setInterval(updateClock, 1000);
-// Ссылка на веб-приложение Google Apps Script
-const API_URL = "https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-qC1AZfudXWQkIFD7iD4CQaZu2Z5J194SVtGeqFqG19E5QVM/exec";
 
-let scheduleData = { headers: new Array(), rows: new Array() };
-let currentClass = "5А";
 
-// Загружаем данные из Google Таблицы
-async function loadSchedule() {
-  try {
-    const response = await fetch(API_URL);
-    if (!response.ok) throw new Error("Ошибка сети: " + response.status);
-    scheduleData = await response.json();
-    console.log("Данные получены:", scheduleData);
-    displaySchedule(currentClass);
-  } catch (error) {
-    console.error("Ошибка загрузки расписания:", error);
+// --- 2. ФУНКЦИЯ ВЫБОРА КЛАССА (Надежная версия) ---
+function selectClass(btn, className) {
+  // 1. Снимаем класс 'active' со ВСЕХ кнопок
+  const allButtons = document.querySelectorAll('.class-btn');
+  allButtons.forEach(button => button.classList.remove('active'));
+
+  // 2. Добавляем класс 'active' нажатой кнопке
+  if (btn) {
+    btn.classList.add('active');
+  }
+
+  // 3. Загружаем расписание
+  // ВАЖНО: Проверяем, существует ли функция загрузки. 
+  // Если у тебя она называется displaySchedule, а не loadSchedule, замени имя ниже!
+  if (typeof loadSchedule === 'function') {
+    loadSchedule(className);
+  } else if (typeof displaySchedule === 'function') {
+    // Если loadSchedule нет, пробуем displaySchedule (частый вариант)
+    console.log('Функция loadSchedule не найдена, пробуем displaySchedule...');
+    displaySchedule(className);
+  } else {
+    console.error('КРИТИЧЕСКАЯ ОШИБКА: Не найдена ни функция loadSchedule, ни displaySchedule! Проверь имя функции в script.js');
   }
 }
 
