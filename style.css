@@ -102,3 +102,23 @@
     flex-direction: column;
     gap: 20px;
 }
+/* --- Кнопка "Связаться со школой" (ВК) --- */
+.btn-contact {
+    display: inline-block;
+    padding: 10px 24px;
+    background-color: #15233F;
+    color: #ffffff !important;
+    text-decoration: none;
+    border-radius: 30px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.btn-contact:hover {
+    background-color: #2b4a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
