@@ -1,153 +1,344 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Расписание классов, изменения и сетка учителей МОУ СОШ № 20 г. Твери.">
-  <meta name="theme-color" content="#15366D">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="СОШ 20">
-  <title>МОУ СОШ № 20 г. Твери — расписание</title>
-  <link rel="icon" href="assets/icons/favicon-48.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest?v=18">
-  <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=26">
-  <link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home.css?v=23">
+    <meta charset="UTF-8">
+    <title>Расписание МБОУ СОШ №42</title>
+    <style>
+        :root {
+            --bg-dark: #1f2937;
+            --bg-panel: #374151;
+            --primary: #3b82f6;
+            --text-light: #f3f4f6;
+            --text-main: #111827;
+            --text-gray: #6b7280;
+            --border-color: #e5e7eb;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f3f4f6; /* Чуть темнее фон, как на сайте */
+            margin: 0;
+            padding: 0;
+            color: var(--text-light);
+        }
+
+        /* --- ШАПКА САЙТА (Header) --- */
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Стилизация логотипа (заглушка) */
+        .school-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid #d1d5db;
+        }
+        
+        .school-info h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        .school-info span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 24px;
+        }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: default; /* Чтобы выглядело как статичное меню */
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Статус "Сегодня выходной" */
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444; /* Красный цвет для выходного */
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Кнопка "Связаться со школой" */
+        .contact-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--text-main);
+            color: var(--text-main);
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .contact-btn:hover {
+            background: var(--text-main);
+            color: white;
+        }
+
+        /* --- ОСНОВНОЙ КОНТЕНТ (Grid) --- */
+        .container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 20px;
+        }
+
+        .sidebar {
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: 16px;
+            height: fit-content;
+        }
+        .sidebar h2 { margin-top: 0; color: white; }
+        .grade-group { margin-bottom: 15px; }
+        .grade-group span {
+            display: block; color: var(--text-gray); 
+            font-size: 0.85rem; margin-bottom: 8px; font-weight: 600;
+        }
+        .class-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 8px; margin-bottom: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .class-btn:hover { background: rgba(255,255,255,0.2); }
+        .class-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-title { color: var(--text-main); margin: 0; font-size: 1.5rem; }
+        
+        .live-timer {
+            background: rgba(255,255,255,0.95);
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        .timer-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1f2937;
+            font-family: monospace;
+        }
+        .timer-info { display: flex; flex-direction: column; }
+        .timer-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+        .timer-status {
+            font-size: 0.9rem;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .schedule-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .lesson-item:last-child { border-bottom: none; }
+        .lesson-num {
+            width: 30px; text-align: center;
+            color: var(--primary); font-weight: bold;
+        }
+        .lesson-info { flex: 1; }
+        .lesson-time { color: #6b7280; font-size: 0.85rem; margin-bottom: 4px; }
+        .lesson-name { font-weight: 600; color: #111827; }
+        .lesson-room {
+            background: #f3f4f6;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+    </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Перейти к содержанию</a>
 
-<header class="topbar">
-  <div class="container topbar__inner">
-    <a class="brand" href="index.html" aria-label="На главную" aria-current="page">
-      <img class="brand__logo" src="assets/icons/logo-128.jpg" alt="" width="44" height="44">
-      <span class="brand__text"><strong>МОУ СОШ № 20</strong><span>г. Тверь · расписание</span></span>
-    </a>
-    <nav class="topnav" aria-label="Основная навигация">
-      <a class="topnav__link" href="schedule.html">Расписание</a>
-      <a class="topnav__link" href="schedule.html#changes">Изменения</a>
-      <a class="topnav__link" href="staff.html">Учителям</a>
-    </nav>
-    <div class="topbar__actions">
-      <span class="live-pill" data-live-pill hidden></span>
-      <a class="btn btn--ghost btn--sm topbar__contact" href="https://vk.me/school_20_tver" data-contact-link>Связаться со школой</a>
+    <!-- ШАПКА САЙТА -->
+    <header>
+        <div class="header-left">
+            <!-- ЗАМЕНИ ЭТОТ DIV НА <img src="..." class="school-logo"> -->
+            <div class="school-logo">МОУ СОШ №20</div>
+            
+            <div class="school-info">
+                <h3>МОУ СОШ № 20</h3>
+                <span>г. Тверь · расписание</span>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <a href="#" class="nav-link">Расписание</a>
+            <a href="#" class="nav-link">Изменения</a>
+            <a href="#" class="nav-link">Учителям</a>
+        </nav>
+
+        <div class="header-right">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Сегодня выходной</span>
+            </div>
+            <button class="contact-btn">Связаться со школой</button>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <div class="container">
+        <!-- ЛЕВАЯ ПАНЕЛЬ: Кнопки ВСЕХ классов -->
+        <div class="sidebar">
+            <h2>Выберите класс</h2>
+            
+            <div class="grade-group">
+                <span>5 классы</span>
+                <button class="class-btn" onclick="selectClass('5А')">5А</button>
+                <button class="class-btn" onclick="selectClass('5Б')">5Б</button>
+                <button class="class-btn" onclick="selectClass('5В')">5В</button>
+                <button class="class-btn" onclick="selectClass('5Г')">5Г</button>
+            </div>
+            <div class="grade-group">
+                <span>6 классы</span>
+                <button class="class-btn" onclick="selectClass('6А')">6А</button>
+                <button class="class-btn" onclick="selectClass('6Б')">6Б</button>
+                <button class="class-btn" onclick="selectClass('6В')">6В</button>
+                <button class="class-btn" onclick="selectClass('6Г')">6Г</button>
+            </div>
+            <div class="grade-group">
+                <span>7 классы</span>
+                <button class="class-btn" onclick="selectClass('7А')">7А</button>
+                <button class="class-btn" onclick="selectClass('7Б')">7Б</button>
+                <button class="class-btn" onclick="selectClass('7В')">7В</button>
+                <button class="class-btn" onclick="selectClass('7Г')">7Г</button>
+            </div>
+            <div class="grade-group">
+                <span>8 классы</span>
+                <button class="class-btn" onclick="selectClass('8А')">8А</button>
+                <button class="class-btn" onclick="selectClass('8Б')">8Б</button>
+                <button class="class-btn" onclick="selectClass('8В')">8В</button>
+                <button class="class-btn" onclick="selectClass('8Г')">8Г</button>
+            </div>
+            <div class="grade-group">
+                <span>9 классы</span>
+                <button class="class-btn" onclick="selectClass('9А')">9А</button>
+                <button class="class-btn" onclick="selectClass('9Б')">9Б</button>
+                <button class="class-btn" onclick="selectClass('9В')">9В</button>
+                <button class="class-btn" onclick="selectClass('9Г')">9Г</button>
+            </div>
+            <div class="grade-group">
+                <span>10 классы</span>
+                <button class="class-btn" onclick="selectClass('10А')">10А</button>
+                <button class="class-btn" onclick="selectClass('10Б')">10Б</button>
+            </div>
+            <div class="grade-group">
+                <span>11 классы</span>
+                <button class="class-btn" onclick="selectClass('11А')">11А</button>
+                <button class="class-btn" onclick="selectClass('11Б')">11Б</button>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ: Расписание + Таймер -->
+        <div class="main-content">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Мой день • <span id="current-class-display">5А</span></h1>
+                    <div style="font-size: 0.85rem; color: #6b7280;">Данные загружаются из Google Таблицы</div>
+                </div>
+
+                <div class="live-timer">
+                    <div class="timer-num" id="timer-minutes">00</div>
+                    <div class="timer-info">
+                        <span class="timer-label">Минут до звонка</span>
+                        <span class="timer-status" id="timer-text">Идет урок</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="schedule-container" class="schedule-card">
+                <div style="text-align: center; padding: 40px; color: #9ca3af;">
+                    Выберите класс слева, чтобы увидеть расписание
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</header>
 
-<main id="main" class="page hd">
-  <div class="container hd-stack">
-
-    <div class="hd-grid">
-      <section class="hd-hero hd-wide" aria-labelledby="hd-hello">
-        <div class="hd-hero__deco" aria-hidden="true"></div>
-        <div class="hd-hero__body">
-          <span class="hd-hero__date" data-hd-date>Расписание школы</span>
-          <h1 id="hd-hello">Привет!<br>Что у тебя сегодня?</h1>
-          <div class="hd-classes" data-hd-classes role="group" aria-label="Класс"></div>
-          <p class="hd-hero__next" data-hd-hero-next hidden></p>
-        </div>
-        <div class="hd-now" data-hd-now>
-          <div class="hd-ring" data-hd-ring aria-hidden="true"><span class="hd-ring__value"><b data-hd-ring-value>—</b><small data-hd-ring-unit></small></span></div>
-          <div class="hd-now__text"><b data-hd-now-title>Звонки</b><span data-hd-now-sub></span></div>
-        </div>
-        <div class="hd-line">
-          <div class="hd-line__head"><span>Линия дня</span><span data-hd-line-note></span></div>
-          <div class="hd-line__bars" data-hd-line aria-hidden="true"></div>
-        </div>
-      </section>
-
-      <section class="hd-card hd-day hd-wide" id="my-day" data-hd-day aria-live="polite">
-        <div class="loading-state"><strong>Загружаем расписание</strong><span>Получаем данные из школьной таблицы.</span></div>
-      </section>
-    </div>
-
-    <nav class="hd-grid hd-tiles" aria-label="Разделы">
-      <a class="hd-tile hd-tile--schedule" href="schedule.html" data-hd-schedule-link>
-        <span class="hd-tile__top"><span class="hd-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span></span>
-        <h2>Расписание</h2><p>Неделя любого класса с кабинетами и временем</p>
-      </a>
-      <a class="hd-tile hd-tile--changes" href="schedule.html#changes">
-        <span class="hd-tile__top"><span class="hd-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg></span><b class="hd-tile__big" data-hd-changes-count hidden></b></span>
-        <h2>Изменения</h2><p data-hd-changes-text>Замены и отмены на ближайшие учебные дни</p>
-        <span class="hd-tile__note" data-hd-changes-note hidden></span>
-      </a>
-      <a class="hd-tile hd-tile--staff" href="staff.html">
-        <span class="hd-tile__top"><span class="hd-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span></span>
-        <h2>Учителям</h2><p>Сетка учителей с заменами, отменами и кабинетами</p>
-      </a>
-      <a class="hd-tile hd-tile--bells" href="schedule.html#bells">
-        <span class="hd-tile__top"><span class="hd-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span></span>
-        <h2>Звонки</h2><p data-hd-bells-text>Расписание звонков 1 и 2 смены</p>
-      </a>
-    </nav>
-
-    <section class="hd-bot" aria-labelledby="hd-bot-title">
-      <div class="hd-bot__text">
-        <span class="hd-bot__from">Бот «МОУ СОШ 20 Тверь»</span>
-        <h2 id="hd-bot-title">Изменения сами прилетают в MAX</h2>
-        <p>Выберите класс или свою фамилию один раз — бот напишет, как только школа опубликует замену.</p>
-        <a class="hd-bot__cta" href="https://max.ru/se14285144_bot" data-max-link target="_blank" rel="noopener noreferrer">Подключить бота</a>
-      </div>
-      <div class="hd-chat" aria-hidden="true">
-        <span class="hd-chat__me" data-hd-chat-class>Ваш класс</span>
-        <span class="hd-chat__bot" data-hd-chat-bot><b>Изменения в расписании</b><br>Бот пришлёт их, как только школа опубликует замену.</span>
-        <span class="hd-chat__buttons"><span>Открыть день</span><span>Меню</span></span>
-      </div>
-    </section>
-
-    <div class="hd-grid">
-      <section class="hd-card hd-bells hd-wide" id="bells" aria-labelledby="hd-bells-title">
-        <div class="hd-head"><h2 class="hd-title" id="hd-bells-title">Звонки</h2><span class="hd-sub" data-hd-bells-next></span></div>
-        <div class="hd-bells__list" data-hd-bells></div>
-      </section>
-
-      <section class="hd-card hd-congrats" data-congrats hidden aria-labelledby="hd-congrats-title">
-        <div class="hd-head"><h2 class="hd-title" id="hd-congrats-title">Поздравляем!</h2><a class="hd-sub" href="achievements.html">Все достижения →</a></div>
-        <ul class="congrats" data-congrats-list></ul>
-      </section>
-
-      <section class="hd-card hd-notices" aria-labelledby="notices-title">
-        <div class="hd-head"><h2 class="hd-title" id="notices-title">Объявления</h2></div>
-        <span class="status-line" data-publish-status hidden></span>
-        <div class="notices" data-notices data-audience="students" data-limit="2" data-empty="Новых объявлений нет.">
-          <div class="loading-state"><strong>Загружаем объявления</strong></div>
-        </div>
-      </section>
-
-      <section class="hd-card hd-school" aria-labelledby="hd-school-title">
-        <h2 class="hd-title" id="hd-school-title">Школа</h2>
-        <div class="hd-school__links">
-          <a href="https://school.tver.ru/school/20" data-official-link>Официальная страница <span aria-hidden="true">↗</span></a>
-          <a href="https://vk.ru/school_20_tver" data-vk-link>ВКонтакте <span aria-hidden="true">↗</span></a>
-          <a href="https://vk.me/school_20_tver" data-contact-link>Связаться со школой <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
-    </div>
-  </div>
-</main>
-
-<footer class="footer">
-  <div class="container footer__inner">
-    <span>© <span data-current-year></span> МОУ СОШ № 20 г. Твери · информационный ресурс</span>
-    <nav class="footer__links" aria-label="Ссылки школы">
-      <a href="https://school.tver.ru/school/20" data-official-link>Официальная страница</a>
-      <a href="https://vk.ru/school_20_tver" data-vk-link>ВКонтакте</a>
-      <a href="schedule.html#bells">Звонки</a>
-    </nav>
-  </div>
-</footer>
-
-<script src="config.js?v=25"></script>
-<script src="perf.js?v=2"></script>
-<script src="app.js?v=20"></script>
-<script src="subject-names.js?v=19"></script>
-<script src="schedule-core.js?v=22"></script>
-<script src="site-shell.js?v=22"></script>
-<script src="achievements-public.js?v=1"></script>
-<script src="home.js?v=24"></script>
+    <script src="script.js"></script>
 </body>
 </html>
