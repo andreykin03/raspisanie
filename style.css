@@ -576,6 +576,77 @@ select:focus {
   color: #000000;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}.dashboard-card {
+  background-color: #1a2a4a;
+  color: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  margin: 20px auto;
 }
+
+.card-header { text-align: center; margin-bottom: 25px; }
+.dashboard-card h1 { font-size: 2rem; margin: 0 0 20px 0; font-weight: 700; }
+
+.clock-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+.date-text, .time-text {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #cccccc;
+}
+.clock-status {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #ffffff;
+  padding: 8px 16px;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 50px;
+  display: inline-block;
+}
+
+.card-instruction {
+  text-align: center;
+  color: #b0c4de;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 10px;
+  justify-content: center;
+}
+
+.class-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: none;
+  padding: 10px 5px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.class-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
+.class-btn.active {
+  background-color: #ffd700; /* Золотой цвет */
+  color: #000000;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(255, 215, 0, 0.5);
+}
+
+/* Стили для таблицы расписания */
+table { font-size: 0.95rem; }
+th, td { text-align: left; }
+
 
  
