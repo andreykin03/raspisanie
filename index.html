@@ -353,5 +353,23 @@
     </div>
 
     <script src="script.js"></script>
+    <script>
+    function updateClock() {
+        const now = new Date();
+        const days = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+        const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+                        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        const dateText = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()];
+        const timeText =
+            ('0' + now.getHours()).slice(-2) + ':' +
+            ('0' + now.getMinutes()).slice(-2) + ':' +
+            ('0' + now.getSeconds()).slice(-2);
+        document.getElementById('clock-date').textContent = dateText;
+        document.getElementById('clock-time').textContent = timeText;
+        document.getElementById('clock-status').textContent = 'Сейчас';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+</script>
 </body>
 </html>
