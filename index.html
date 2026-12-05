@@ -145,28 +145,31 @@
     <h4 style="margin: 0 0 12px 0; color: #fff; font-weight: 600; font-size: 16px;">Классы</h4>
 
  <div class="content-area">
-            <div class="page-header">
-                <div>
-                    <h1 class="page-title">Мой день • <span id="current-class-display">5А</span></h1>
-                    <div style="font-size: 0.85rem; color: #718096; margin-top: 4px;">Данные загружаются из Google Таблицы</div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-primary" onclick="setDateType('today')">Сегодня</button>
-                    <button class="btn btn-secondary" onclick="setDateType('monday')">Понедельник</button>
-                </div>
-            </div>
+           <div class="content-area">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Мой день • <span id="current-class-display">5А</span></h1>
+            <div style="font-size: 0.85rem; color: #718096; margin-top: 4px;">Данные загружаются из Google Таблицы</div>
+        </div>
 
-            <div class="tabs">
-                <div class="tab-item active" onclick="switchTab('schedule')">Расписание</div>
-                <div class="tab-item" onclick="switchTab('changes')">Замены</div>
-                <div class="tab-item" onclick="switchTab('calls')">Звонки</div>
+        <!-- БЛОК ТАЙМЕРА -->
+        <div class="timer-block" style="background: rgba(255,255,255,0.1); padding: 12px 20px; border-radius: 12px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255,255,255,0.2);">
+            <div style="font-size: 2rem; font-weight: bold; color: var(--primary); font-family: monospace;">
+                <span id="timer-minutes">0</span>
             </div>
-
-            <div id="schedule-container" class="schedule-container">
-                <div class="loading-state">Загрузка расписания...</div>
+            <div style="display: flex; flex-direction: column; color: #cbd5e0;">
+                <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Минут до звонка</span>
+                <span id="timer-text" style="font-size: 0.9rem; line-height: 1.2; color: white;">Идет 1-й урок</span>
             </div>
         </div>
+        <!-- КОНЕЦ БЛОКА ТАЙМЕРА -->
     </div>
+
+    <!-- Сюда JS будет вставлять таблицу -->
+    <div id="schedule-container" class="schedule-container">
+        <div class="loading-state">Загрузка расписания...</div>
+    </div>
+</div>
 
     <script>
         // ================= НАСТРОЙКИ =================
@@ -390,28 +393,10 @@
         function setDateType(type) {
             currentDateType = type;
             renderSchedule(); // Убедись, что эта функция есть в script.js
-        }
-
-        function switchTab(tabName) {
-            // Снимаем класс active со всех кнопок
-            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
-            
-            // Добавляем класс active нажатой кнопке (ИСПРАВЛЕНО: classList с большой L)
-            if (event && event.target) {
-                event.target.classList.add('active');
-            }
-
-            const container = document.getElementById('schedule-container');
-            if (!container) return;
-
-            if (tabName === 'schedule') {
-                renderSchedule();
-            } else {
-                container.innerHTML = `<div class="loading-state">Вкладка "\${tabName}" в разработке…</div>`;
-            }
-        }
-    </script>
-
+        }        <!-- Сюда скрипт будет выводить расписание -->
+        <div id="schedule-output"></div>
+    </div>
+    
     <!-- Подключаем внешний скрипт ТОЛЬКО ОДИН РАЗ -->
     <script src="script.js"></script>
 </body>
