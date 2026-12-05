@@ -79,59 +79,39 @@
             <input type="text" placeholder="Поиск..." style="width: 100%; background: transparent; border: none; color: white; outline: none;">
         </div>
     </header>
-    <div class="dashboard-card">
+   <!-- НАЧАЛО БЛОКА РАСПИСАНИЯ -->
+<div class="dashboard-card">
   <div class="card-header">
     <h1>Привет! Что у тебя сегодня?</h1>
     
-    <!-- Сюда скрипт будет писать дату и время -->
     <div class="clock-display">
       <span id="current-date" class="date-text">05.12.2026</span>
       <span id="current-time" class="time-text">13:18</span>
     </div>
 
-    <!-- Сюда скрипт будет писать статус (до конца урока...) -->
     <div id="clock-status" class="clock-status">До конца 7-го урока осталось 22 мин</div>
   </div>
 
   <p class="card-instruction">Выберите класс, чтобы увидеть расписание.</p>
 
   <div class="class-grid">
-    <!-- Кнопки классов -->
-    <button class="class-btn" onclick="selectClass(this, '5А')" data-class="5А">5А</button>
-    <button class="class-btn" onclick="selectClass(this, '5Б')" data-class="5Б">5Б</button>
-    <button class="class-btn" onclick="selectClass(this, '5В')" data-class="5В">5В</button>
-    <button class="class-btn" onclick="selectClass(this, '5Г')" data-class="5Г">5Г</button>
-    <button class="class-btn" onclick="selectClass(this, '5Д')" data-class="5Д">5Д</button>
-    <button class="class-btn" onclick="selectClass(this, '6А')" data-class="6А">6А</button>
-    <button class="class-btn" onclick="selectClass(this, '6Б')" data-class="6Б">6Б</button>
-    <button class="class-btn" onclick="selectClass(this, '6В')" data-class="6В">6В</button>
-    <button class="class-btn" onclick="selectClass(this, '6Г')" data-class="6Г">6Г</button>
-    <button class="class-btn" onclick="selectClass(this, '6Д')" data-class="6Д">6Д</button>
-    <button class="class-btn" onclick="selectClass(this, '7А')" data-class="7А">7А</button>
-    <button class="class-btn" onclick="selectClass(this, '7Б')" data-class="7Б">7Б</button>
-    <button class="class-btn" onclick="selectClass(this, '7В')" data-class="7В">7В</button>
-    <button class="class-btn" onclick="selectClass(this, '7Г')" data-class="7Г">7Г</button>
-    <button class="class-btn" onclick="selectClass(this, '7Д')" data-class="7Д">7Д</button>
-    <button class="class-btn" onclick="selectClass(this, '8А')" data-class="8А">8А</button>
-    <button class="class-btn" onclick="selectClass(this, '8Б')" data-class="8Б">8Б</button>
-    <button class="class-btn" onclick="selectClass(this, '8В')" data-class="8В">8В</button>
-    <button class="class-btn" onclick="selectClass(this, '8Г')" data-class="8Г">8Г</button>
-    <button class="class-btn" onclick="selectClass(this, '8Д')" data-class="8Д">8Д</button>
-    <button class="class-btn" onclick="selectClass(this, '9А')" data-class="9А">9А</button>
-    <button class="class-btn" onclick="selectClass(this, '9Б')" data-class="9Б">9Б</button>
-    <button class="class-btn" onclick="selectClass(this, '9В')" data-class="9В">9В</button>
-    <button class="class-btn" onclick="selectClass(this, '9Г')" data-class="9Г">9Г</button>
-    <button class="class-btn" onclick="selectClass(this, '9Д')" data-class="9Д">9Д</button>
-    <button class="class-btn" onclick="selectClass(this, '10А')" data-class="10А">10А</button>
-    <button class="class-btn" onclick="selectClass(this, '10Б')" data-class="10Б">10Б</button>
-    <button class="class-btn" onclick="selectClass(this, '11А')" data-class="11А">11А</button>
-    <button class="class-btn" onclick="selectClass(this, '11Б')" data-class="11Б">11Б</button>
+    <button class="class-btn active" onclick="showSchedule('5А', this)">5А</button>
+    <button class="class-btn" onclick="showSchedule('5Б', this)">5Б</button>
+    <button class="class-btn" onclick="showSchedule('5В', this)">5В</button>
+    <button class="class-btn" onclick="showSchedule('5Г', this)">5Г</button>
+    <button class="class-btn" onclick="showSchedule('6А', this)">6А</button>
+    <button class="class-btn" onclick="showSchedule('6Б', this)">6Б</button>
+    <button class="class-btn" onclick="showSchedule('7А', this)">7А</button>
+    <button class="class-btn" onclick="showSchedule('7Б', this)">7Б</button>
+    <button class="class-btn" onclick="showSchedule('8А', this)">8А</button>
+    <button class="class-btn" onclick="showSchedule('8Б', this)">8Б</button>
+    <button class="class-btn" onclick="showSchedule('9А', this)">9А</button>
+    <button class="class-btn" onclick="showSchedule('9Б', this)">9Б</button>
   </div>
 </div>
-<!-- Сюда будет выводиться таблица расписания -->
-<div id="schedule-container" style="margin-top: 30px;"></div>
 
-   
+<div id="schedule-container" style="margin-top: 30px; padding: 0 15px;"></div>
+<!-- КОНЕЦ БЛОКА РАСПИСАНИЯ -->
             </div> <!-- Блок-обёртка (синий фон как на фото) -->
 <div class="class-selector-bg">
     <h4 style="margin: 0 0 12px 0; color: #fff; font-weight: 600; font-size: 16px;">Классы</h4>
