@@ -1,194 +1,99 @@
-/* Цвет шапки и текста в ней */
-header {
-  background-color: #15233F; /* Тёмно-синий цвет школы */
-  color: white;               /* Белый текст */
-  padding: 15px 20px;         /* Отступы внутри шапки */
-}
-
-/* Чтобы логотип и название красиво стояли рядом */
-.logo-container {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-/* Стиль для заголовка с названием школы */
-#school-title {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: normal;
-}
-/* 1. ЗАДАЕМ ПЕРЕМЕННЫЕ (как у школы №20) */
-:root {
-  --school-primary: #15233F; /* ТОТ САМЫЙ ТЁМНО-СИНИЙ ИЗ СКРИНШОТА */
-  --school-bg: #F8FAFC;      /* Светло-серый фон страницы */
-  --school-text: #333333;    /* Цвет текста */
-}
-
-/* 2. ШАПКА (HEADER) */
-/* Если у тебя класс .topbar или просто тег header - покрасим оба */
-header, .topbar, .site-header {
-  background-color: var(--school-primary); /* Синий фон шапки */
-  color: #ffffff;                           /* Белый текст */
-  padding: 15px 0;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);   /* Лёгкая тень для солидности */
-}
-
-/* 3. КНОПКИ ДНЕЙ НЕДЕЛИ (САМОЕ ВАЖНОЕ) */
-/* Ищем кнопки с классами active, selected или day-active */
-.active, .selected, .day-active, .btn-active {
-  background-color: var(--school-primary); /* Синий цвет активной кнопки */
-  color: #ffffff;
-  border: none;
-}
-
-/* Обычные кнопки делаем светло-серыми, чтобы активная выделялась */
-button:not(.active), 
-button:not(.selected), 
-.day-btn:not(.active), 
-.day-btn:not(.selected) {
-  background-color: #e9ecef;
-  color: #495057;
-  border: none;
-}
-
-/* 4. ССЫЛКИ В МЕНЮ (как на скриншоте) */
-/* Если у тебя ссылки в меню имеют класс .topnav_link или просто a внутри меню */
-.topnav_link, header a, .navbar a {
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 500;
-  transition: opacity 0.3s;
-}
-
-.topnav_link:hover, header a:hover {
-  opacity: 0.8; /* Чуть тускнеют при наведении */
-}
-
-/* 5. ФОН СТРАНИЦЫ И ТЕКСТ */
-body {
-  background-color: var(--school-bg); /* Светло-серый фон */
-  color: var(--school-text);         /* Тёмно-серый текст */
-  font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
-}
-
-/* 6. ВЫПАДАЮЩИЙ СПИСОК (КЛАСС) */
-select {
-  background-color: #ffffff;
-  border: 1px solid #ced4da;
-  padding: 10px;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-
-/* Синяя рамка у списка при клике */
-select:focus {
-  /* Стиль для логотипа - увеличиваем размер */
-.logo-img {
-    height: 100px;      /* Было 40px, ставим 100px */
-    width: auto;       /* Ширина подстроится автоматически */
-    border-radius: 10px;
-    display: block;    /* Гарантируем, что картинка встанет ровно */
-}
-  border-color: var(--school-primary);
-  outline: none;
-}
-/* --- Общие настройки сетки --- */
+/* --- ГЛАВНЫЙ КОНТЕЙНЕР (Самое важное для сдвига) --- */
 .layout-wrapper {
     display: grid;
-    grid-template-columns: 320px 1fr; /* Левая панель фиксирована, правая растягивается */
-    gap: 24px;
+    /* Левая панель фиксирована, правая занимает всё место */
+    grid-template-columns: 320px 1fr; 
+    /* УВЕЛИЧИЛИ ОТСТУП! Было 24px, стало 40px. Это сдвинет правую часть правее, 
+       а левую оставит на месте, создавая баланс. */
+    gap: 40px; 
     padding: 24px;
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 0 auto; /* Центрирует весь сайт на больших экранах */
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* --- ЛЕВАЯ ПАНЕЛЬ (СИНИЙ БЛОК) --- */
 .sidebar {
-    background-color: #2b4a8a; /* Темно-синий цвет как на фото */
+    background-color: #2b4a8a; 
     color: white;
     padding: 24px;
     border-radius: 16px;
     height: fit-content;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.greeting-box h2 {
-    font-size: 28px;
-    line-height: 1.2;
-    margin-bottom: 20px;
-    font-weight: 700;
-}
-
-/* Таймер */
-.timer-widget {
-    background: rgba(255,255,255,0.1);
-    padding: 16px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-}
-
-.timer-circle {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.2);
+    /* Добавил это, чтобы панель не растягивалась на всю высоту */
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 10px;
 }
 
-.timer-number {
-    font-size: 24px;
-    font-weight: bold;
-}
-
-.timer-unit {
-    font-size: 12px;
-    text-transform: uppercase;
-}
-
-.timer-widget p {
-    font-size: 13px;
-    text-align: center;
-    color: rgba(255,255,255,0.8);
-}
-
-/* Кнопки выбора класса */
-.class-selector {
-    display: flex;
-    gap: 10px;
+/* Заголовок "Выберите класс" */
+.sidebar h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
     margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 10px;
 }
 
-.btn-class {
-    flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
+/* Контейнер для всех кнопок (список классов) */
+.classes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Отступ между группами (5 классы, 6 классы...) */
+    width: 100%;
+}
+
+/* Группа классов (например, "5 классы") */
+.class-row-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.class-row-label {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+/* Сетка самих кнопок внутри группы */
+.class-grid-layout {
+    display: grid;
+    /* Кнопки сами подстроятся, но не будут слишком узкими */
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); 
+    gap: 8px;
+}
+
+/* ЕДИНЫЙ СТИЛЬ КНОПКИ (Убрал все дубли!) */
+.class-btn {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 10px 12px;
+    border-radius: 50px; /* Сильное скругление */
     cursor: pointer;
-    transition: 0.2s;
-}
-
-.btn-class.active {
-    background-color: #ffd700; /* Желтый как на фото */
-    color: #000;
-}
-
-.btn-class.outline {
-    background-color: transparent;
-    border: 2px solid rgba(255,255,255,0.3);
-    color: white;
-}
-
-.next-lesson-info {
     font-size: 13px;
-    color: rgba(255,255,255,0.7);
-    line-height: 1.4;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    text-align: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.class-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    border-color: #fff;
+}
+
+.class-btn.active {
+    background-color: #fff;
+    color: #1a2530;
+    border-color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+    font-weight: 700;
 }
 
 /* --- ПРАВАЯ КОЛОНКА (РАСПИСАНИЕ) --- */
@@ -197,467 +102,3 @@ select:focus {
     flex-direction: column;
     gap: 20px;
 }
-
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.page-header h1 {
-    font-size: 24px;
-    margin: 0;
-}
-
-.date-switcher {
-    display: flex;
-    gap: 8px;
-}
-
-.btn-date {
-    padding: 6px 16px;
-    border-radius: 20px;
-    border: none;
-    background: #f0f0f0;
-    color: #333;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.btn-date.active {
-    background-color: #2b4a8a;
-    color: white;
-}
-
-.status-badge {
-    background-color: #fffbe6;
-    color: #d4a100;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-block;
-}
-.alert-box {
-    background-color: #f9f9f9;
-    border-left: 4px solid #2b4a8a;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #555;
-}
-
-/* --- КАРТОЧКИ УРОКОВ --- */
-.lessons-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.lesson-card {
-    background: white;
-    padding: 12px 16px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    display: grid;
-    grid-template-columns: 40px 1fr 80px;
-    align-items: center;
-    gap: 12px;
-}
-        .class-selector {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: rgba(255,255,255,0.05);
-            border-radius: 12px;
-        }
-
-        .class-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-            gap: 0.5rem;
-        }
-
-        .class-btn {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-
-        .class-btn:hover {
-            background: rgba(255,255,255,0.2);
-            transform: translateY(-2px);
-        }
-
-        .class-btn.active {
-            background: var(--primary);
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
-        }
-/* Синий блок-обёртка (как слева на фото) */
-.class-selector-bg {
-    background-color: #2b4a7d; /* Тёмно-синий цвет фона */
-    padding: 20px;
-    border-radius: 16px;
-    margin-top: 20px;
-}
-
-/* Сетка для кнопок (выстраивает их в ряды по 4 штуки) */
-.class-grid-layout {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 колонки в ряд */
-    gap: 10px; /* Расстояние между кнопками */
-}
-
-/* Стиль кнопки (как у школы: белый фон, синяя рамка) */
-.class-btn-style {
-    background-color: #ffffff;
-    color: #2b4a7d;
-    border: 1px solid #2b4a7d;
-    border-radius: 50px; /* Сильно скруглённые углы */
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-align: center;
-}
-
-/* Эффект при наведении (чуть темнеет) */
-.class-btn-style:hover {
-    background-color: #eef2f7;
-    transform: translateY(-2px);
-}
-
-/* Стиль ВЫБРАННОЙ кнопки (как на фото: синяя заливка, белый текст) */
-.class-btn-style.active {
-    background-color: #2b4a7d;
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(43, 74, 125, 0.4);
-}
-/* Контейнер для кнопок в ряд */
-.class-grid-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px; /* Расстояние между кнопками */
-    justify-content: flex-start;
-}
-
-/* Стиль кнопки */
-.class-btn {
-    background-color: rgba(255, 255, 255, 0.12); /* Полупрозрачный белый */
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50px;
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-}
-
-/* Эффект при наведении */
-.class-btn:hover {
-    background-color: rgba(255, 255, 255, 0.25);
-    transform: translateY(-1px);
-}
-
-/* Стиль активной кнопки (выбранный класс) */
-.class-btn.active {
-    background-color: #ffffff;
-    color: #1a2530;
-    border-color: #ffffff;
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
-}
-.live-clock {
-  margin-top: 15px;
-  text-align: center;
-  font-family: inherit;
-}
-
-.clock-date {
-  font-size: 14px;
-  color: #888;
-  margin-bottom: 4px;
-}
-
-.clock-time {
-  font-size: 24px;
-  font-weight: 600;
-  color: #333;
-  letter-spacing: 1px;
-}
-
-.clock-status {
-  margin-top: 8px;
-  font-size: 13px;
-  padding: 4px 10px;
-  border-radius: 20px;
-  background-color: #f0f0f0;
-  color: #555;
-}
-
-/* Цвет для статуса "уроки закончились" */
-.clock-status.finished {
-  background-color: #e3f2fd;
-  color: #1976d2;
-}
-
-/* Цвет для статуса "до урока осталось..." */
-.clock-status.countdown {
-  background-color: #fff3e0;
-  color: #e65100;
-}/* Контейнер для всей сетки кнопок */
-.classes-container {
-  display: flex;
-  flex-direction: column; /* Складываем строки друг под другом */
-  gap: 10px; /* Расстояние между строками (5А-5Б... и 6А-6Б...) */
-  margin-top: 15px;
-}
-
-/* Каждая строка (параллель) */
-.class-row {
-  display: flex;
-  justify-content: center; /* Центрируем кнопки в строке */
-  flex-wrap: wrap; /* Если экран узкий, кнопки перенесутся */
-  gap: 8px; /* Расстояние между кнопками в одной строке */
-}
-
-/* Сами кнопки */
-.class-btn {
-  background-color: rgba(255, 255, 255, 0.15); /* Полупрозрачный белый */
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 10px 16px;
-  border-radius: 20px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  /* --- СТИЛИ ДЛЯ СЕТКИ КНОПОК --- */
-
-/* Главный контейнер: складываем ряды друг под другом */
-.classes-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px; /* Расстояние между строками (5-е, 6-е классы и т.д.) */
-  margin-top: 15px;
-  width: 100%;
-}
-
-/* Каждая строка (ряд): центрируем кнопки и разрешаем перенос */
-.class-row {
-  display: flex;
-  justify-content: center; /* Кнопки по центру строки */
-  flex-wrap: wrap; /* Если экран узкий, кнопки перенесутся на новую строку */
-  gap: 8px; /* Расстояние между кнопками в ряду */
-  width: 100%;
-}
-
-/* Сама кнопка */
-.class-btn {
-  background-color: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 10px 18px;
-  border-radius: 20px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  
-  /* Убираем любые фиксированные ширины, пусть кнопка сама подстраивается под текст */
-  min-width: 60px; 
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* Эффект при наведении */
-.class-btn:hover {
-  background-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-}
-
-/* Эффект при выборе (активная кнопка) */
-.class-btn.active {
-  background-color: #4facfe; /* Твой синий цвет */
-  color: #000;
-  border-color: #4facfe;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.5);
-  transform: scale(1.05);
-}
-.dashboard-card {
-  background-color: #1a2a4a; /* Тёмно-синий фон как на референсе */
-  color: #ffffff;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  max-width: 800px;
-  margin: 20px auto;
-}
-
-.card-header {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.dashboard-card h1 {
-  font-size: 2.2rem;
-  line-height: 1.2;
-  margin: 0 0 20px 0;
-  font-weight: 700;
-}
-
-.clock-display {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 15px;
-  flex-wrap: wrap;
-}
-
-.date-text, .time-text {
-  font-size: 1.4rem;
-  font-weight: 500;
-  color: #cccccc;
-}
-
-.clock-status {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #ffffff;
-  padding: 10px 20px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-radius: 50px;
-  display: inline-block;
-}
-
-.card-instruction {
-  text-align: center;
-  color: #b0c4de;
-  margin-bottom: 25px;
-  font-size: 0.95rem;
-}
-
-.class-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
-  gap: 10px;
-  justify-content: center;
-}
-
-.class-btn {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border: none;
-  padding: 12px 8px;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.class-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-}
-
-.class-btn.active {
-  background-color: #ffd700; /* Золотой цвет для выбранного класса */
-  color: #000000;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
-}.dashboard-card {
-  background-color: #1a2a4a;
-  color: #ffffff;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  max-width: 800px;
-  margin: 20px auto;
-}
-
-.card-header { text-align: center; margin-bottom: 25px; }
-.dashboard-card h1 { font-size: 2rem; margin: 0 0 20px 0; font-weight: 700; }
-
-.clock-display {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 15px;
-  flex-wrap: wrap;
-}
-.date-text, .time-text {
-  font-size: 1.3rem;
-  font-weight: 500;
-  color: #cccccc;
-}
-.clock-status {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #ffffff;
-  padding: 8px 16px;
-  background-color: rgba(255, 255, 255, 0.15);
-  border-radius: 50px;
-  display: inline-block;
-}
-
-.card-instruction {
-  text-align: center;
-  color: #b0c4de;
-  margin-bottom: 25px;
-  font-size: 0.95rem;
-}
-
-.class-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-  gap: 10px;
-  justify-content: center;
-}
-
-.class-btn {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border: none;
-  padding: 10px 5px;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.class-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
-.class-btn.active {
-  background-color: #ffd700; /* Золотой цвет */
-  color: #000000;
-  font-weight: bold;
-  box-shadow: 0 4px 10px rgba(255, 215, 0, 0.5);
-}
-
-/* Стили для таблицы расписания */
-table { font-size: 0.95rem; }
-th, td { text-align: left; }/* Гарантируем, что фон блока не станет белым */
-.timer-block {
-    background-color: rgba(255, 255, 255, 0.05) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Если вдруг цифры все равно станут белыми из-за наследования */
-#timer-minutes {
-    color: #3b82f6 !important;
-    text-shadow: 0 0 10px rgba(59, 130, 246, 0.6) !important;
-}
-
-
-
- 
