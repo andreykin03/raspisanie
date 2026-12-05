@@ -1,47 +1,57 @@
 // Ссылка на твой Google Apps Script
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-qC1AZfudXWQkIFD7iD4CQaZu2Z5J194SVtGeqFqG19E5QVM/exec';
 
-// Данные расписания: сюда попадает то, что вернёт Google-скрипт
-let scheduleData = {};
+// Сюда попадёт таблица с расписанием
+let scheduleData = null;
+let selectedClass = null;
+let selectedDay = null;
 
-// --- НАСТРОЙКИ РАСПИСАНИЯ (В минутах от 00:00) ---
+// --- ЗВОНКИ (в минутах от 00:00) ---
 const schoolSchedule = [
-    { start: 510, end: 555, name: '1-й урок' }, // 8:30 - 9:10
-    { start: 565, end: 610, name: '2-й урок' }, // 9:20 - 10:10
-    { start: 620, end: 665, name: '3-й урок' }, // 10:20 - 11:00
-    { start: 675, end: 720, name: '4-й урок' }, // 11:20 - 12:00
-    { start: 730, end: 775, name: '5-й урок' }, // 12:15 - 12:55
-    { start: 785, end: 830, name: '6-й урок' }, // 13:10 - 13:50
-    { start: 840, end: 885, name: '7-й урок' }  // 14:10 - 14:50
+    { start: 510, end: 555, name: '1-й урок' },  // 8:30 - 9:10
+    { start: 565, end: 610, name: '2-й урок' },  // 9:20 - 10:10
+    { start: 620, end: 665, name: '3-й урок' },  // 10:20 - 11:00
+    { start: 675, end: 720, name: '4-й урок' },  // 11:20 - 12:00
+    { start: 730, end: 775, name: '5-й урок' },  // 12:15 - 12:55
+    { start: 785, end: 830, name: '6-й урок' },  // 13:10 - 13:50
+    { start: 840, end: 885, name: '7-й урок' }   // 14:10 - 14:50
 ];
 
-// --- ДЕМО-РАСПИСАНИЕ (показывается, пока Google-скрипт не отдал данные) ---
-// Можешь отредактировать уроки здесь вручную — это обычный список
-function getDemoSchedule(className) {
-    return [
-        { time: '08:30 - 09:10', name: 'Русский язык', room: 'Каб. 201' },
-        { time: '09:20 - 10:10', name: 'Математика',   room: 'Каб. 306' },
-        { time: '10:20 - 11:00', name: 'Литература',   room: 'Каб. 205' },
-        { time: '11:20 - 12:00', name: 'Английский язык', room: 'Каб. 308' },
-        { time: '12:15 - 12:55', name: 'Физика',       room: 'Каб. 402' },
-        { time: '13:10 - 13:50', name: 'Физкультура',  room: 'Спортзал' }
-    ];
+const WEEK_DAYS = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+
+// Нормализация: убираем пробелы и приводим к верхнему регистру,
+// чтобы "5 А" из таблицы совпадал с кнопкой "5А"
+function norm(s) {
+    return String(s || '').replace(/\s+/g, '').toUpperCase();
 }
 
-// --- ФУНКЦИЯ ТАЙМЕРА (Работает ВСЕГДА) ---
+function minutesToTime(mins) {
+    return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+}
+
+// --- ЗАГРУЗКА ТАБЛИЦЫ С GOOGLE-СКРИПТА ---
+async function fetchSchedule() {
+    try {
+        const response = await fetch(SCRIPT_URL);
+        const data = await response.json();
+        if (data && Array.isArray(data.headers) && Array.isArray(data.rows)) {
+            scheduleData = data;
+        }
+    } catch (e) {
+        scheduleData = null;
+    }
+}
+
+// --- ТАЙМЕР ДО ЗВОНКА ---
 function updateTimer() {
     const timerEl = document.getElementById('timer-minutes');
     const textEl = document.getElementById('timer-text');
-
     if (!timerEl || !textEl) return;
 
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-    let statusText = 'Вне уроков';
-    let minutesLeft = 0;
-
-    // Суббота (6) и воскресенье (0) — занятий нет
+    // В выходные уроков нет
     const day = now.getDay();
     if (day === 0 || day === 6) {
         timerEl.textContent = '00';
@@ -49,21 +59,21 @@ function updateTimer() {
         return;
     }
 
+    let statusText = 'Вне уроков';
+    let minutesLeft = 0;
+
     for (let i = 0; i < schoolSchedule.length; i++) {
         const period = schoolSchedule[i];
 
-        // Сейчас идёт урок — считаем минуты до его конца
         if (currentMinutes >= period.start && currentMinutes < period.end) {
             const endTime = new Date();
             endTime.setHours(Math.floor(period.end / 60));
             endTime.setMinutes(period.end % 60);
-
             minutesLeft = Math.ceil((endTime - now) / 1000 / 60);
             statusText = 'Идёт ' + period.name;
             break;
         }
 
-        // Сейчас перемена — считаем минуты до начала следующего урока
         if (i < schoolSchedule.length - 1 &&
             currentMinutes >= period.end &&
             currentMinutes < schoolSchedule[i + 1].start) {
@@ -71,9 +81,8 @@ function updateTimer() {
             const startTime = new Date();
             startTime.setHours(Math.floor(nextStart.start / 60));
             startTime.setMinutes(nextStart.start % 60);
-
             minutesLeft = Math.ceil((startTime - now) / 1000 / 60);
-            statusText = 'Перемена. До ' + nextStart.name + ' осталось ' + minutesLeft + ' мин';
+            statusText = 'Перемена. До ' + nextStart.name + ' ' + minutesLeft + ' мин';
             break;
         }
     }
@@ -82,13 +91,13 @@ function updateTimer() {
     textEl.textContent = statusText;
 }
 
-// --- ЛОГИКА КЛАССОВ ---
+// --- КЛИК ПО КЛАССУ ---
 function selectClass(className) {
-    // Обновляем заголовок (если такой элемент есть на странице)
+    selectedClass = className;
+
     const display = document.getElementById('current-class-display');
     if (display) display.textContent = className;
 
-    // Подсветка активной кнопки
     document.querySelectorAll('.class-btn').forEach(btn => {
         btn.classList.remove('active');
         if (btn.textContent.trim() === className) {
@@ -96,60 +105,91 @@ function selectClass(className) {
         }
     });
 
-    loadScheduleForClass(className);
+    renderSchedule();
 }
 
-// --- ЗАГРУЗКА РАСПИСАНИЯ ДЛЯ КЛАССА ---
-async function loadScheduleForClass(className) {
+// --- ВЫБОР ДНЯ (вкладки над расписанием) ---
+function selectDay(dayName) {
+    selectedDay = dayName;
+    renderSchedule();
+}
+
+// --- ПОИСК КОЛОНКИ КЛАССА В ТАБЛИЦЕ ---
+function findClassColumn(className) {
+    if (!scheduleData) return -1;
+    return scheduleData.headers.findIndex(h => norm(h) === norm(className));
+}
+
+// --- СБОРКА УРОКОВ КЛАССА НА ДЕНЬ ---
+function getLessonsForDay(className, dayName) {
+    const col = findClassColumn(className);
+    if (col === -1) return null;
+
+    const lessons = [];
+    for (const row of scheduleData.rows) {
+        if (norm(row[0]) !== norm(dayName)) continue;
+
+        const subject = row[col];
+        if (!subject || !String(subject).trim()) continue;
+
+        const num = parseInt(row[1], 10);
+        let time = '';
+        if (num >= 1 && num <= schoolSchedule.length) {
+            const p = schoolSchedule[num - 1];
+            time = minutesToTime(p.start) + ' - ' + minutesToTime(p.end);
+        }
+
+        lessons.push({ num: num, time: time, name: String(subject).trim() });
+    }
+    return lessons;
+}
+
+// --- ОТРИСОВКА РАСПИСАНИЯ ---
+function renderSchedule() {
     const container = document.getElementById('schedule-container');
     if (!container) return;
 
-    container.innerHTML =
-        '<div style="padding: 20px; text-align: center; color: #6b7280;">' +
-        'Загрузка расписания для ' + className + '...</div>';
-
-    let lessons = null;
-
-    // 1. Пробуем взять настоящие данные с Google-скрипта
-    if (SCRIPT_URL) {
-        try {
-            const response = await fetch(SCRIPT_URL + '?class=' + encodeURIComponent(className));
-            const data = await response.json();
-
-            // Скрипт может вернуть массив уроков или объект { "5А": [...] }
-            if (Array.isArray(data)) {
-                lessons = data;
-            } else if (data && typeof data === 'object' && data[className]) {
-                lessons = data[className];
-            }
-        } catch (e) {
-            // Тихо переходим на демо-данные
-        }
+    if (!scheduleData) {
+        container.innerHTML =
+            '<div style="padding: 40px; text-align: center; color: #9ca3af;">' +
+            'Загрузка расписания...</div>';
+        return;
     }
 
-    // 2. Если данных нет — показываем демо-расписание
+    const col = findClassColumn(selectedClass);
+    if (col === -1) {
+        container.innerHTML =
+            '<div style="padding: 40px; text-align: center; color: #9ca3af;">' +
+            'Класс ' + selectedClass + ' не найден в расписании</div>';
+        return;
+    }
+
+    // Вкладки дней
+    let html = '<div class="day-tabs" style="display:flex; gap:6px; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid #eee;">';
+    for (const d of WEEK_DAYS) {
+        const active = (d === selectedDay);
+        html += '<button onclick="selectDay(\'' + d + '\')" style="padding:6px 12px; border-radius:16px; border:1px solid #d1d5db; ' +
+                'background:' + (active ? '#15233F; color:#fff' : '#fff; color:#374151') + '; cursor:pointer; font-size:13px;">' +
+                d.charAt(0).toUpperCase() + d.slice(1) + '</button>';
+    }
+    html += '</div>';
+
+    html += '<div style="padding: 14px 20px; font-weight: 700; color: #15233F;">' +
+            selectedClass + ' — ' + selectedDay + '</div>';
+
+    const lessons = getLessonsForDay(selectedClass, selectedDay);
+
     if (!lessons || !lessons.length) {
-        lessons = getDemoSchedule(className);
-    }
-
-    renderSchedule(container, className, lessons);
-}
-
-function renderSchedule(container, className, lessons) {
-    let html = '<div style="padding: 16px 20px; border-bottom: 1px solid #eee; color: #15233F; font-weight: 700;">' +
-               'Расписание: ' + className + '</div>';
-
-    if (!lessons.length) {
-        html += '<div style="padding: 40px; text-align: center; color: #9ca3af;">Нет данных</div>';
+        html += '<div style="padding: 40px; text-align: center; color: #9ca3af;">' +
+                'В этот день уроков нет</div>';
     } else {
-        html += lessons.map((lesson, i) => `
+        html += lessons.map(l => `
             <div class="lesson-item">
-                <div class="lesson-num">${i + 1}</div>
+                <div class="lesson-num">${l.num}</div>
                 <div class="lesson-info">
-                    <div class="lesson-time">${lesson.time || ''}</div>
-                    <div class="lesson-name">${lesson.name || lesson.subject || ''}</div>
+                    <div class="lesson-time">${l.time}</div>
+                    <div class="lesson-name">${l.name}</div>
                 </div>
-                <div class="lesson-room">${lesson.room || lesson.cabinet || ''}</div>
             </div>
         `).join('');
     }
@@ -158,10 +198,17 @@ function renderSchedule(container, className, lessons) {
 }
 
 // --- ЗАПУСК ---
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     updateTimer();
     setInterval(updateTimer, 60000);
 
-    // Открываем 5А по умолчанию, чтобы сразу было что показать
+    // Сегодняшний день (в воскресенье показываем понедельник)
+    let d = new Date().getDay();
+    if (d === 0) d = 1;
+    selectedDay = WEEK_DAYS[d - 1];
+
+    // Сначала показываем загрузку, потом грузим таблицу и рисуем
     selectClass('5А');
+    await fetchSchedule();
+    renderSchedule();
 });
