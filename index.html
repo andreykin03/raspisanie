@@ -103,7 +103,9 @@
             background-color: #ef4444; /* Красный цвет для выходного */
             border-radius: 50%;
             flex-shrink: 0;
-        }<style>        /* Кнопка "Связаться со школой" */
+        }
+
+        /* Кнопка "Связаться со школой" */
         .contact-btn {
             padding: 10px 20px;
             background: transparent;
@@ -119,10 +121,9 @@
             background: var(--text-main);
             color: white;
         }
-</style>
 
-        /* --- ОСНОВНОЙ КОНТЕНТ (Grid) --- *
-    .container {
+        /* --- ОСНОВНОЙ КОНТЕНТ (Grid) --- */
+        .container {
             display: grid;
             grid-template-columns: 320px 1fr;
             gap: 20px;
@@ -240,7 +241,7 @@
             <img src="logo.png" alt="Логотип школы" class="school-logo">
             <div class="school-info">
                 <h3>МБОУ СОШ № 42</h3>
-                <span>г. Тверь · расписание</span>
+                <span>г. Тверь • расписание</span>
             </div>
         </div>
 
@@ -248,19 +249,17 @@
             <a href="#" class="nav-link">Расписание</a>
             <a href="#" class="nav-link">Изменения</a>
             <a href="#" class="nav-link">Учителям</a>
-        </nav><div class="header-right">
-    <!-- Новый блок статуса с ID для управления из JS -->
-    <div id="weekend-status" class="status-badge">
-        <span class="status-dot"></span>
-        <span id="weekend-text">Загрузка...</span>
-    </div>
-<a href="https://vk.me/club153162970" 
-   class="btn-contact" 
-   target="_blank" 
-   rel="noopener noreferrer">
-  Связаться со школой
-</a>
-</div>
+        </nav>
+
+        <div class="header-right">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Сегодня выходной</span>
+            </div>
+            <button class="contact-btn">Связаться со школой</button>
+        </div>
+    </header>
+
     <!-- ОСНОВНОЙ КОНТЕНТ -->
     <div class="container">
         <!-- ЛЕВАЯ ПАНЕЛЬ: Кнопки ВСЕХ классов -->
@@ -318,8 +317,8 @@
         <div class="main-content">
             <div class="header-row">
                 <div>
-                    <h1 class="page-title">Привет! Отличной учебы! </h1>
-                    <div style="font-size: 0.85rem; color: #6b7280;">Данные загружаются из расписания школы</div>
+                    <h1 class="page-title">Привет! Хорошего настроения! </h1>
+                    <div style="font-size: 0.85rem; color: #6b7280;">Данные загружаются из Google Таблицы</div>
                 </div>
 
                 <div class="live-timer">
@@ -339,36 +338,6 @@
         </div>
     </div>
 
-    <script src="script.js"></script><script>
-    function checkWeekend() {
-        const statusBlock = document.getElementById('weekend-status');
-        const statusText = document.getElementById('weekend-text');
-        const statusDot = statusBlock.querySelector('.status-dot');
-        
-        const now = new Date();
-        const day = now.getDay(); // 0 = Воскресенье, 1 = Понедельник, ..., 6 = Суббота
-        
-        // Праздничные дни (массив дат в формате "MM-DD", например "01-01" - Новый год)
-        // Сюда можно добавить любые даты, когда школа не работает
-        const holidays = ["01-01", "05-09", "12-06"]; 
-        const monthDay = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
-
-        let isHoliday = holidays.includes(monthDay);
-
-        // Логика: Выходной если Суббота (6), Воскресенье (0) ИЛИ праздник
-        if (day === 6 || day === 0 || isHoliday) {
-            statusText.textContent = "Сегодня выходной";
-            statusDot.style.backgroundColor = "#ef4444"; // Красный цвет
-            statusBlock.style.color = "#dc2626";       // Красный текст
-        } else {
-            statusText.textContent = "Сегодня учебный день";
-            statusDot.style.backgroundColor = "#10b981"; // Зеленый цвет
-            statusBlock.style.color = "#059669";       // Зеленый текст
-        }
-    }
-
-    // Запускаем проверку сразу при загрузке страницы
-    checkWeekend();
-</script>
+    <script src="script.js"></script>
 </body>
 </html>
