@@ -82,13 +82,29 @@
 
     <div class="main-container">
         <div class="sidebar">
-            <div class="card">
-                <h3>Привет!</h3>
-                <!-- Блок выбора класса (вместо таймера) -->
-<p style="margin: 0 0 12px 0; color: rgba(255, 255, 255, 0.85); font-size: 14px;">
+           <div class="card">
+  <div class="greeting">
+    <h1>Привет! Что у тебя сегодня?</h1>
+    <!-- Сюда добавим часы и таймер -->
+    <div class="live-clock">
+      <div class="clock-date" id="current-date">00.00.2000</div>
+      <div class="clock-time" id="current-time">00:00</div>
+      <div class="clock-status" id="clock-status">Ожидание...</div>
+    </div>
+  </div>
+  
+  <!-- Текст-подсказка оставим ниже, но уже без привязки к выбору класса -->
+  <p style="margin: 0 0 12px 0; color: rgba(255, 255, 255, 0.85); font-size: 14px;">
     Выберите класс, чтобы увидеть расписание.
-</p>
+  </p>
 
+  <div class="class-grid-row">
+    <!-- Тут остаются твои кнопки с классами (5А, 5Б и т.д.) -->
+    <button class="class-btn" onclick="selectClass('5A')">5A</button>
+    <button class="class-btn" onclick="selectClass('5Б')">5Б</button>
+    <!-- ... остальные кнопки ... -->
+  </div>
+</div>
 <div class="class-grid-row">
     <button class="class-btn" onclick="selectClass('5А')">5А</button>
     <button class="class-btn" onclick="selectClass('5Б')">5Б</button>
