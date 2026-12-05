@@ -1,3 +1,112 @@
+// === НАСТРОЙКИ ЗВОНКОВ ===
+const schoolSchedule = {
+  startTime: "08:00",       // Время начала первого урока
+  lessonDuration: 40,        // Длительность урока в минутах
+  breakDuration: 10,         // Длительность перемены в минутах
+  lastLesson: 7             // Номер последнего урока (чтобы понять, когда всё закончилось)
+};
+
+// Функция для форматирования времени (добавляет ноль спереди: 9 -> 09)
+function pad(num) {
+  return num.toString().padStart(2, '0');
+}
+
+// Функция для получения времени в формате ЧЧ:ММ
+function getTimeString(date) {
+  return pad(date.getHours()) + ":" + pad(date.getMinutes());
+}
+
+// Функция для получения даты в формате ДД.ММ.ГГГГ
+function getDateString(date) {
+  return pad(date.getDate()) + "." + pad(date.getMonth() + 1) + "." + date.getFullYear();
+}
+
+// Основная функция обновления таймера
+function updateClock() {
+  const now = new Date();
+  
+  // 1. Обновляем дату и время
+  document.getElementById('current-date').innerText = getDateString(now);
+  document.getElementById('current-time').innerText = getTimeString(now);
+
+  const statusEl = document.getElementById('clock-status');
+  
+  // Парсим время начала
+  const [startH, startM] = schoolSchedule.startTime.split(':').map(Number);
+  const startTime = new Date(now);
+  startTime.setHours(startH, startM, 0, 0);
+
+  // Вычисляем время начала и конца текущего урока
+  // Логика: сколько минут прошло с начала учебного дня
+  const diffMinutes = Math.floor((now - startTime) / 60000);
+  
+  // Если время до начала уроков
+  if (diffMinutes < 0) {
+    const nextLessonStart = new Date(startTime);
+    const minutesUntilStart = Math.ceil((nextLessonStart - now) / 60000);
+    statusEl.className = "clock-status countdown";
+    statusEl.innerText = `До начала уроков осталось \${minutesUntilStart} мин`;
+    return;
+  }
+
+  // Вычисляем номер текущего урока и позицию внутри него
+  // Цикл: Урок (40 мин) + Перемена (10 мин)
+  let lessonNumber = 0;
+  let currentTimeOffset = 0;
+  
+  for (let i = 1; i <= schoolSchedule.lastLesson; i++) {
+    // Начало урока i
+    const lessonStartOffset = (i - 1) * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration);
+    // Конец урока i
+    const lessonEndOffset = lessonStartOffset + schoolSchedule.lessonDuration;
+    
+    if (diffMinutes >= lessonStartOffset && diffMinutes < lessonEndOffset) {
+      lessonNumber = i;
+      currentTimeOffset = diffMinutes;
+      break;
+    } else if (diffMinutes >= lessonEndOffset && diffMinutes < (i) * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration)) {
+      // Мы на перемене после урока i
+      lessonNumber = i + 1; // Следующий урок
+      currentTimeOffset = diffMinutes;
+      break;
+    }
+  }
+
+  // Если уроков больше нет (после последнего урока + перемена)
+  const lastLessonEndOffset = schoolSchedule.lastLesson * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration) - schoolSchedule.breakDuration;
+  
+  if (diffMinutes >= lastLessonEndOffset) {
+    statusEl.className = "clock-status finished";
+    statusEl.innerText = "Уроки закончились! 🎉";
+    return;
+  }
+
+  // Если мы внутри урока
+  if (lessonNumber > 0 && currentTimeOffset >= (lessonNumber - 1) * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration) && 
+      currentTimeOffset < (lessonNumber - 1) * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration) + schoolSchedule.lessonDuration) {
+    
+    const lessonStartOffset = (lessonNumber - 1) * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration);
+    const minutesPassed = currentTimeOffset - lessonStartOffset;
+    const minutesLeft = schoolSchedule.lessonDuration - minutesPassed;
+    
+    statusEl.className = "clock-status countdown";
+    statusEl.innerText = `До конца ${lessonNumber}-го урока осталось ${minutesLeft} мин`;
+    return;
+  }
+
+  // Если мы на перемене (рассчитываем до начала следующего)
+  if (lessonNumber > 1) {
+     const prevLessonEndOffset = (lessonNumber - 2) * (schoolSchedule.lessonDuration + schoolSchedule.breakDuration) + schoolSchedule.lessonDuration;
+     const minutesUntilNext = Math.ceil((prevLessonEndOffset + schoolSchedule.breakDuration - currentTimeOffset));
+     
+     statusEl.className = "clock-status countdown";
+     statusEl.innerText = `До начала ${lessonNumber}-го урока осталось ${minutesUntilNext} мин`;
+  }
+}
+
+// Запускаем таймер сразу и потом каждую секунду
+updateClock();
+setInterval(updateClock, 1000);
 // Ссылка на веб-приложение Google Apps Script
 const API_URL = "https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-qC1AZfudXWQkIFD7iD4CQaZu2Z5J194SVtGeqFqG19E5QVM/exec";
 
