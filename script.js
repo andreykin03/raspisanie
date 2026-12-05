@@ -1,9 +1,9 @@
-// 1. ТВОЯ ССЫЛКА НА GOOGLE SCRIPT (уже вставлена)
+// Ссылка на твой Google Apps Script
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqeSjJKJLNYC0gWSlF-qC1AZfudXWQkIFD7iD4CQaZu2Z5J194SVtGeqFqG19E5QVM/exec';
 
-let scheduleData = ; // Сюда сохраним всю таблицу после загрузки
+let scheduleData = ; // Инициализируем как пустой массив
 
-// --- ФУНКЦИЯ ЗАГРУЗКИ ДАННЫХ ---
+// Загрузка данных из Google Sheets
 async function loadScheduleData() {
     try {
         const response = await fetch(SCRIPT_URL);
@@ -17,24 +17,21 @@ async function loadScheduleData() {
 
         scheduleData = data;
         console.log('✅ Данные успешно загружены из Google Sheets!', scheduleData);
-        
     } catch (error) {
         console.error('❌ Ошибка сети:', error);
         alert('Ошибка соединения. Проверь ссылку в script.js или настройки доступа в Google Script.');
     }
 }
 
-// --- ФУНКЦИЯ, КОТОРУЮ ВЫЗЫВАЮТ ТВОИ КНОПКИ (selectClass) ---
-// Она срабатывает, когда ты нажимаешь на кнопку "5А", "6Б" и т.д.
+// Функция, которую вызывают кнопки (selectClass)
 function selectClass(className) {
-    if (scheduleData.length === 0) {
+    if (!scheduleData || scheduleData.length === 0) {
         alert('Данные еще не загрузились. Обнови страницу.');
         return;
     }
 
-    // Ищем номер колонки, где находится название этого класса (например, "5А")
-    // scheduleData - это первая строка таблицы (заголовки)
-    const headers = scheduleData;
+    // Ищем индекс колонки по названию класса (например, "5А")
+    const headers = scheduleData; // Первая строка — заголовки
     const colIndex = headers.indexOf(className);
 
     if (colIndex === -1) {
@@ -43,45 +40,41 @@ function selectClass(className) {
         return;
     }
 
-    // Если класс найден, показываем расписание
     showClassSchedule(className, colIndex);
 }
 
-// --- ФУНКЦИЯ ОТРИСОВКИ РАСПИСАНИЯ ---
+// Отрисовка расписания
 function showClassSchedule(className, colIndex) {
     console.log(`📋 Показываем расписание для ${className} (колонка №${colIndex})`);
 
     const scheduleList = ;
-    
-    // Проходим по всем строкам таблицы, начиная со второй (индекс 1), 
-    // так как индекс 0 - это заголовки ("День", "Урок", "5А"...)
+
+    // Проходим по строкам, начиная со второй (индекс 1)
     for (let i = 1; i < scheduleData.length; i++) {
         const row = scheduleData[i];
-        
-        // Защита от пустых строк в конце таблицы
+
+        // Защита от пустых строк
         if (!row || row.length < 2) continue;
 
         const day = row;       // Столбец A (День недели)
-        const lessonNum = row; // Столбец B (Номер урока)
+        const lessonNum = row; // Столбец B (Номер урока) [1](https://www.sitepoint.com/google-sheets-api-v4-integration-guide/)
         const subject = row[colIndex]; // Столбец нужного класса
 
-        // Если в ячейке пусто, пишем "Нет урока" или оставляем пустым
         const subjectText = subject ? subject : '—';
 
-        if (day) { // Добавляем только если указан день (чтобы не дублировать пустые строки)
+        if (day) {
             scheduleList.push(`${day}, урок ${lessonNum}: \${subjectText}`);
         }
     }
 
-    // --- ВЫВОД НА ЭКРАН ---
+    // Вывод на экран
     const outputDiv = document.getElementById('schedule-output');
-    
+
     if (!outputDiv) {
         console.error('❌ Элемент с id="schedule-output" не найден в HTML! Добавь его в index.html.');
         return;
     }
 
-    // Формируем красивый список
     if (scheduleList.length > 0) {
         outputDiv.innerHTML = `
             <h3>🎒 Расписание для \${className}</h3>
@@ -94,5 +87,5 @@ function showClassSchedule(className, colIndex) {
     }
 }
 
-// Запускаем загрузку данных сразу при открытии страницы
+// Запускаем загрузку данных при открытии страницы
 loadScheduleData();
