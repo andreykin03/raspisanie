@@ -112,36 +112,35 @@ function selectDay(dayName) {
     selectedDay = dayName;
     renderSchedule();
 }
+// ... (остальной код тот же: SCRIPT_URL, schoolSchedule, norm, minutesToTime, fetchSchedule, updateTimer) ...
 
-// --- ПОИСК КОЛОНКИ КЛАССА В ТАБЛИЦЕ ---
 function findClassColumn(className) {
     if (!scheduleData) return -1;
+    // Ищем точное совпадение названия класса в заголовках
     return scheduleData.headers.findIndex(h => norm(h) === norm(className));
-}function getLessonsForDay(className, dayName) {
+}
+
+function getLessonsForDay(className, dayName) {
     const col = findClassColumn(className);
     if (col === -1 || !scheduleData) return ;
 
     const lessons = ;
 
     for (const row of scheduleData.rows) {
-        // row - день недели
-        if (norm(row) !== norm(dayName)) continue;
+        // row - День, row - Урок, row[col] - Предмет класса
+        // Внимание: если в headers первый элемент пустой или день, проверь индекс.
+        // Обычно: headers = "День", headers = "Урок", headers = "5А"
+        // Значит предмет 5А будет в row.
+        
+        const currentDay = norm(row);
+        if (currentDay !== norm(dayName)) continue;
 
-        // row - номер урока
         const num = parseInt(row, 10);
         if (isNaN(num)) continue;
 
-        // row[col + 2] - ВОТ ЗДЕСЬ МАГИЯ. 
-        // Раньше было col+1. Из-за структуры таблицы (День, Урок, 5А, 5Б...) 
-        // индекс сдвигается.
-        // Проверяем, есть ли предмет и не является ли он просто цифрой (защита от бага)
-        let subject = row[col + 2]; 
-        
-        // Дополнительная защита: если вдруг предмет оказался цифрой (как твоя "1"),
-        // пробуем взять следующую ячейку (редко, но бывает при сдвигах)
-        if (typeof subject === 'number' || (typeof subject === 'string' && subject.trim() === '')) {
-             subject = row[col + 3];
-        }
+        // Предмет находится в колонке класса. 
+        // Если headers: ["День", "Урок", "5А", "5Б"], то для 5А индекс 2.
+        const subject = row[col]; 
 
         if (!subject || !String(subject).trim()) continue;
 
@@ -158,6 +157,7 @@ function findClassColumn(className) {
     return lessons;
 }
 
+// ... (функция renderSchedule и DOMContentLoaded остаются без изменений) ...
 
 // --- ОТРИСОВКА РАСПИСАНИЯ ---
 function renderSchedule() {
