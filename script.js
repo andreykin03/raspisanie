@@ -1,5 +1,5 @@
 // Ссылка на твой Google Apps Script
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxjm1cHS3hF125BBVQ-jj_NU4GYethtDjD3F2Rrj-ryxDwilytfxqZt89AJ5thQRbU/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWPHMhdzJhsAAFKYPezlW24fgasOrSFr0BxLRvffEaAja3_epuOabPVO9RkMri7N9M/exec';
 
 // Сюда попадёт таблица с расписанием
 let scheduleData = null;
