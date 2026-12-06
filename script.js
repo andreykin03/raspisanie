@@ -117,21 +117,34 @@ function selectDay(dayName) {
 function findClassColumn(className) {
     if (!scheduleData) return -1;
     return scheduleData.headers.findIndex(h => norm(h) === norm(className));
-}
-
-// --- СБОРКА УРОКОВ КЛАССА НА ДЕНЬ ---
-function getLessonsForDay(className, dayName) {
+}function getLessonsForDay(className, dayName) {
     const col = findClassColumn(className);
-    if (col === -1) return null;
+    if (col === -1 || !scheduleData) return ;
 
-    const lessons = [];
+    const lessons = ;
+
     for (const row of scheduleData.rows) {
-        if (norm(row[0]) !== norm(dayName)) continue;
+        // row - день недели
+        if (norm(row) !== norm(dayName)) continue;
 
-        const subject = row[col];
+        // row - номер урока
+        const num = parseInt(row, 10);
+        if (isNaN(num)) continue;
+
+        // row[col + 2] - ВОТ ЗДЕСЬ МАГИЯ. 
+        // Раньше было col+1. Из-за структуры таблицы (День, Урок, 5А, 5Б...) 
+        // индекс сдвигается.
+        // Проверяем, есть ли предмет и не является ли он просто цифрой (защита от бага)
+        let subject = row[col + 2]; 
+        
+        // Дополнительная защита: если вдруг предмет оказался цифрой (как твоя "1"),
+        // пробуем взять следующую ячейку (редко, но бывает при сдвигах)
+        if (typeof subject === 'number' || (typeof subject === 'string' && subject.trim() === '')) {
+             subject = row[col + 3];
+        }
+
         if (!subject || !String(subject).trim()) continue;
 
-        const num = parseInt(row[1], 10);
         let time = '';
         if (num >= 1 && num <= schoolSchedule.length) {
             const p = schoolSchedule[num - 1];
@@ -140,8 +153,11 @@ function getLessonsForDay(className, dayName) {
 
         lessons.push({ num: num, time: time, name: String(subject).trim() });
     }
+
+    lessons.sort((a, b) => a.num - b.num);
     return lessons;
 }
+
 
 // --- ОТРИСОВКА РАСПИСАНИЯ ---
 function renderSchedule() {
