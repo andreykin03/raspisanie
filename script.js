@@ -227,3 +227,15 @@ selectedDay = WEEK_DAYS[d - 1];
     await fetchSchedule();
     renderSchedule();
 });
+<script>
+function isWorkingDay(date = new Date()) {
+  const day = date.getDay();          // 0 = вс, 1–5 = пн–пт, 6 = сб
+  return day !== 0 && day !== 6;      // + сюда список праздников
+}
+
+const badge = document.querySelector('.today-status');
+if (badge) {
+  badge.textContent = isWorkingDay() ? 'Сегодня учебный день' : 'Сегодня выходной';
+}
+</script>
+
