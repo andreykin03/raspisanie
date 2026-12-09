@@ -362,25 +362,32 @@ async function loadAll() {
             fetch(csvUrl('Изменения')).then(r => r.text()).catch(() => '')
         ]);
         state.schedule = toObjects(parseCSV(s));
-        if (b) {
+        // Лист «Звонки» необязателен: принимаем только настоящие CSV-данные с корректным временем
+        if (b && !/^\s*</.test(b)) {
             const bells = {};
             toObjects(parseCSV(b)).forEach(r => {
                 const keys = Object.keys(r);
                 const num = parseInt(r[keys[0]]);
                 const start = r[keys[1]], end = r[keys[2]];
-                if (num && start && end) bells[num] = [start, end];
+                const st = toMin(start), en = toMin(end);
+                if (num && st !== null && en !== null && en > st) bells[num] = [start, end];
             });
             if (Object.keys(bells).length) state.bells = bells;
+        } else {
+            state.bells = null; // листа нет — используем время из расписания и дефолтные звонки
         }
         state.changes = c ? toObjects(parseCSV(c)) : [];
-        try { localStorage.setItem('schoolCache', JSON.stringify(state)); } catch(e) {}
+        try {
+            localStorage.removeItem('schoolCache'); // удаляем кэш старой версии
+            localStorage.setItem('schoolCacheV2', JSON.stringify(state));
+        } catch(e) {}
         render();
         const n = new Date();
         document.getElementById('updated-at').textContent =
             'Данные обновлены в ' + ('0'+n.getHours()).slice(-2) + ':' + ('0'+n.getMinutes()).slice(-2) + ':' + ('0'+n.getSeconds()).slice(-2);
     } catch (e) {
         try {
-            const cached = localStorage.getItem('schoolCache');
+            const cached = localStorage.getItem('schoolCacheV2');
             if (cached) { state = JSON.parse(cached); render(); }
         } catch(e2) {}
         document.getElementById('updated-at').textContent = 'Не удалось загрузить данные, показана последняя сохранённая копия';
@@ -540,16 +547,36 @@ function updateBadge() {
     else { dot.classList.add('green'); text.textContent = 'Сегодня учебный день'; }
 }
 
-function toMin(t) { const m = (t || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+// Понимает «12:15», «12.15» и «12,15»
+function toMin(t) {
+    const m = (t || '').toString().trim().match(/(\d{1,2})[.:,](\d{2})/);
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+}
 function nowMinutes() { const n = new Date(); return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; }
 
+// Расписание звонков строится из листа «Расписание» за сегодня,
+// а для уроков, которых в нём нет, — из дефолтных звонков.
 function bellTimes() {
-    const times = [];
+    const times = {};
+    state.schedule.forEach(r => {
+        if (normDay(r['День']) !== todayName().toLowerCase()) return;
+        const num = parseInt(r['Урок']);
+        const s = toMin(r['Начало']), e = toMin(r['Конец']);
+        if (num && s !== null && e !== null && e > s) {
+            if (!times[num]) times[num] = { n: num, s: s, e: e };
+            else {
+                times[num].s = Math.min(times[num].s, s);
+                times[num].e = Math.max(times[num].e, e);
+            }
+        }
+    });
     for (let i = 1; i <= 10; i++) {
-        const s = toMin(bell(i)[0]), e = toMin(bell(i)[1]);
-        if (s !== null && e !== null && e > s) times.push({ n: i, s: s, e: e });
+        if (!times[i]) {
+            const s = toMin(bell(i)[0]), e = toMin(bell(i)[1]);
+            if (s !== null && e !== null && e > s) times[i] = { n: i, s: s, e: e };
+        }
     }
-    return times;
+    return Object.values(times).sort((a, b) => a.n - b.n);
 }
 
 // Статус: что происходит прямо сейчас
@@ -596,15 +623,7 @@ function updateTimer() {
     const label = document.getElementById('timer-label');
     const text = document.getElementById('timer-text');
     const info = getStatusInfo();
-    if (info.state === 'lesson') {
-        num.textContent = Math.max(1, Math.ceil(info.left));
-        label.textContent = 'Минут до звонка';
-        text.textContent = statusText(info);
-    } else if (info.state === 'break') {
-        num.textContent = Math.max(1, Math.ceil(info.left));
-        label.textContent = 'Минут до звонка';
-        text.textContent = statusText(info);
-    } else if (info.state === 'before') {
+    if (info.state === 'lesson' || info.state === 'break' || info.state === 'before') {
         num.textContent = Math.max(1, Math.ceil(info.left));
         label.textContent = 'Минут до звонка';
         text.textContent = statusText(info);
