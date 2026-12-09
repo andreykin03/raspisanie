@@ -110,6 +110,7 @@
         .lesson-item.cancelled { background: #fef2f2; border-color: #fecaca; }
         .lesson-item.cancelled .lesson-name { text-decoration: line-through; color: #9ca3af; }
         .lesson-item.replaced { background: #fffbeb; border-color: #fde68a; }
+        .lesson-item.now { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(59,130,246,0.25); }
         .lesson-num { width: 30px; text-align: center; color: var(--primary); font-weight: bold; }
         .lesson-info { flex: 1; }
         .lesson-time { color: #6b7280; font-size: 0.85rem; margin-bottom: 4px; }
@@ -124,6 +125,7 @@
         }
         .chip-replace { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
         .chip-cancel { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .chip-now { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
         .lesson-was { font-size: 0.8rem; color: #b45309; margin-top: 4px; }
         .lesson-note { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
         .changes-day-title { color: var(--text-main); font-weight: 700; margin: 16px 0 8px; }
@@ -394,10 +396,14 @@ function renderSchedule(cls) {
         box.innerHTML = '<div style="text-align:center;padding:40px;color:#9ca3af;">На ' + todayName().toLowerCase() + ' уроков нет</div>';
         return;
     }
+    const nowMin = nowMinutes();
     box.innerHTML = lessons.map(l => {
         let cls2 = 'lesson-item', chips = '', was = '', note = '';
+        const s = toMin(l.start), e = toMin(l.end);
+        const isNow = s !== null && e !== null && nowMin >= s && nowMin < e && !l.cancelled;
+        if (isNow) { cls2 += ' now'; chips += '<span class="chip chip-now">Сейчас</span>'; }
         if (l.cancelled) { cls2 += ' cancelled'; chips += '<span class="chip chip-cancel">Отменён</span>'; }
-        else if (l.replaced) { cls2 += ' replaced'; chips += '<span class="chip chip-replace">Замена</span>'; }
+        else if (l.replaced) { chips += '<span class="chip chip-replace">Замена</span>'; cls2 += ' replaced'; }
         if (!l.cancelled && l.replaced && l.origSubject) {
             was = '<div class="lesson-was">было: ' + esc(l.origSubject) + (l.origCabinet ? ' • каб. ' + esc(l.origCabinet) : '') + '</div>';
         }
@@ -477,42 +483,78 @@ function updateBadge() {
 }
 
 function toMin(t) { const m = (t || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function nowMinutes() { const n = new Date(); return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; }
+
+function bellTimes() {
+    const times = [];
+    for (let i = 1; i <= 10; i++) {
+        const s = toMin(bell(i)[0]), e = toMin(bell(i)[1]);
+        if (s !== null && e !== null && e > s) times.push({ n: i, s: s, e: e });
+    }
+    return times;
+}
+
+// Статус: что происходит прямо сейчас
+function getStatusInfo() {
+    if (isWeekend()) return { state: 'weekend' };
+    const times = bellTimes();
+    if (!times.length) return { state: 'nodata' };
+    const mins = nowMinutes();
+    const first = times[0], last = times[times.length - 1];
+
+    if (mins < first.s) return { state: 'before', next: first, left: first.s - mins };
+    if (mins >= last.e) return { state: 'after' };
+
+    for (let i = 0; i < times.length; i++) {
+        const t = times[i];
+        if (mins >= t.s && mins < t.e) return { state: 'lesson', lesson: t, left: t.e - mins };
+        const next = times[i + 1];
+        if (next && mins >= t.e && mins < next.s) return { state: 'break', next: next, left: next.s - mins };
+    }
+    return { state: 'after' };
+}
+
+function statusText(info) {
+    switch (info.state) {
+        case 'weekend': return 'Сегодня выходной';
+        case 'nodata':  return 'Нет данных о звонках';
+        case 'before':  return 'Уроки начнутся в ' + bell(info.next.n)[0] + ' • до начала ' + Math.max(1, Math.ceil(info.left)) + ' мин';
+        case 'lesson': {
+            let subj = '';
+            if (state.currentClass) {
+                const l = buildLessons(state.currentClass).find(x => x.num === info.lesson.n && !x.cancelled);
+                if (l && l.subject) subj = ' • ' + l.subject;
+            }
+            return 'Идёт ' + info.lesson.n + '-й урок' + subj + ' • до звонка ' + Math.max(1, Math.ceil(info.left)) + ' мин';
+        }
+        case 'break':   return 'Перемена • до ' + info.next.n + '-го урока ' + Math.max(1, Math.ceil(info.left)) + ' мин';
+        case 'after':   return 'Уроки закончились';
+    }
+    return '';
+}
 
 function updateTimer() {
     const num = document.getElementById('timer-minutes');
     const label = document.getElementById('timer-label');
     const text = document.getElementById('timer-text');
-    if (isWeekend()) { num.textContent = '—'; label.textContent = 'Расписание'; text.textContent = 'Сегодня выходной'; return; }
-    const times = [];
-    for (let i = 1; i <= 10; i++) if (bell(i)[0]) times.push({ n: i, s: toMin(bell(i)[0]), e: toMin(bell(i)[1]) });
-    if (!times.length) { num.textContent = '—'; text.textContent = 'Нет данных о звонках'; return; }
-    const now = new Date();
-    const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-    const first = times[0], last = times[times.length - 1];
-    if (mins < first.s) {
-        num.textContent = Math.max(0, Math.ceil(first.s - mins));
+    const info = getStatusInfo();
+    if (info.state === 'lesson') {
+        num.textContent = Math.max(1, Math.ceil(info.left));
         label.textContent = 'Минут до звонка';
-        text.textContent = 'До начала уроков';
-        return;
+        text.textContent = statusText(info);
+    } else if (info.state === 'break') {
+        num.textContent = Math.max(1, Math.ceil(info.left));
+        label.textContent = 'Минут до звонка';
+        text.textContent = statusText(info);
+    } else if (info.state === 'before') {
+        num.textContent = Math.max(1, Math.ceil(info.left));
+        label.textContent = 'Минут до звонка';
+        text.textContent = statusText(info);
+    } else {
+        num.textContent = '—';
+        label.textContent = 'Расписание';
+        text.textContent = statusText(info);
     }
-    if (mins > last.e) { num.textContent = '—'; label.textContent = 'Расписание'; text.textContent = 'Уроки закончились'; return; }
-    for (const t of times) {
-        if (mins >= t.s && mins < t.e) {
-            num.textContent = Math.ceil(t.e - mins);
-            label.textContent = 'Минут до звонка';
-            text.textContent = 'Идёт урок ' + t.n;
-            return;
-        }
-    }
-    for (let i = 1; i < times.length; i++) {
-        if (mins >= times[i-1].e && mins < times[i].s) {
-            num.textContent = Math.ceil(times[i].s - mins);
-            label.textContent = 'Минут до звонка';
-            text.textContent = 'Перемена';
-            return;
-        }
-    }
-    num.textContent = '—'; text.textContent = 'Сейчас';
 }
 
 function updateClock() {
@@ -520,12 +562,12 @@ function updateClock() {
     document.getElementById('clock-date').textContent = DAYS[now.getDay()].toLowerCase() + ', ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
     document.getElementById('clock-time').textContent =
         ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
-    document.getElementById('clock-status').textContent = 'Сейчас';
+    document.getElementById('clock-status').textContent = 'Сейчас: ' + statusText(getStatusInfo());
+    updateTimer();
 }
 
 updateClock();
 setInterval(updateClock, 1000);
-setInterval(updateTimer, 1000);
 setInterval(loadAll, 120000);
 loadAll();
 </script>
