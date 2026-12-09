@@ -60,7 +60,7 @@
         .contact-btn:hover { background: var(--text-main); color: white; }
         .container {
             display: grid; grid-template-columns: 320px 1fr; gap: 20px;
-            max-width: 1200px; margin: 24px auto; padding: 0 20px;
+            max-width: 1400px; margin: 24px auto; padding: 0 20px;
         }
         .sidebar {
             background: var(--bg-panel); padding: 20px; border-radius: 16px; height: fit-content;
@@ -126,6 +126,7 @@
         .chip-replace { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
         .chip-cancel { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
         .chip-now { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .chip-new { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
         .lesson-was { font-size: 0.8rem; color: #b45309; margin-top: 4px; }
         .lesson-note { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
         .changes-day-title { color: var(--text-main); font-weight: 700; margin: 16px 0 8px; }
@@ -137,6 +138,39 @@
         .change-row.cancelled { background: #fef2f2; border-color: #fecaca; }
         .change-cls { font-weight: 700; color: var(--primary); min-width: 44px; }
         .updated-at { font-size: 0.8rem; color: #9ca3af; text-align: center; margin-top: 8px; }
+
+        .teachers-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+        }
+        .teachers-header label {
+            display: flex; align-items: center; gap: 8px;
+            color: var(--text-main); font-weight: 500; font-size: 0.9rem; cursor: pointer;
+        }
+        .teachers-note { font-size: 0.8rem; color: #9ca3af; }
+        .teacher-grid-wrap { overflow-x: auto; }
+        .teacher-grid { border-collapse: collapse; width: 100%; min-width: 950px; }
+        .teacher-grid th, .teacher-grid td {
+            border: 1px solid #e5e7eb; padding: 8px 6px; text-align: center;
+            font-size: 0.8rem; vertical-align: top; min-width: 84px;
+        }
+        .teacher-grid thead th { background: #f3f4f6; font-weight: 700; color: var(--text-main); }
+        .teacher-grid thead th .th-num { display: block; font-size: 0.95rem; }
+        .teacher-grid thead th .th-time { display: block; font-weight: 400; font-size: 0.7rem; color: var(--text-gray); margin-top: 2px; }
+        .teacher-grid th.now-col, .teacher-grid td.now-col { background: #eff6ff; border-color: var(--primary); }
+        .teacher-grid .teacher-name {
+            text-align: left; font-weight: 600; white-space: nowrap;
+            background: #f9fafb; position: sticky; left: 0; z-index: 1;
+        }
+        .teacher-grid td.free { color: #d1d5db; }
+        .tcell-changed { background: #fffbeb; }
+        .tcell-cancelled { background: #fef2f2; }
+        .tcell-new { background: #ecfdf5; border-color: #6ee7b7; }
+        .tclass { font-weight: 700; color: var(--text-main); }
+        .tsubj { color: #374151; margin-top: 2px; }
+        .tcab { color: #6b7280; font-size: 0.72rem; margin-top: 2px; }
+        .tnote { color: #b45309; font-size: 0.7rem; margin-top: 3px; }
+        .tcell-cancelled .tsubj { text-decoration: line-through; color: #9ca3af; }
 
         .site-footer {
             background-color: var(--bg-dark);
@@ -192,7 +226,7 @@
         <nav class="header-nav">
             <button class="nav-link active" id="nav-schedule" onclick="showView('schedule')">Расписание</button>
             <button class="nav-link" id="nav-changes" onclick="showView('changes')">Изменения</button>
-            <span class="nav-link">Учителям</span>
+            <button class="nav-link" id="nav-teachers" onclick="showView('teachers')">Учителям</button>
         </nav>
         <div class="header-right">
             <div class="status-badge">
@@ -272,6 +306,16 @@
 
             <div id="changes-container" class="schedule-card" style="display:none;">
                 <div style="text-align: center; padding: 40px; color: #9ca3af;">На сегодня изменений нет</div>
+            </div>
+
+            <div id="teachers-container" class="schedule-card" style="display:none;">
+                <div class="teachers-header">
+                    <label><input type="checkbox" id="only-changed"> Только изменённые учителя</label>
+                    <div class="teachers-note">Показана опубликованная сетка изменений</div>
+                </div>
+                <div class="teacher-grid-wrap" id="teacher-grid">
+                    <div style="text-align:center;padding:40px;color:#9ca3af;">Загрузка...</div>
+                </div>
             </div>
 
             <div class="updated-at" id="updated-at"></div>
@@ -362,7 +406,6 @@ async function loadAll() {
             fetch(csvUrl('Изменения')).then(r => r.text()).catch(() => '')
         ]);
         state.schedule = toObjects(parseCSV(s));
-        // Лист «Звонки» необязателен: принимаем только настоящие CSV-данные с корректным временем
         if (b && !/^\s*</.test(b)) {
             const bells = {};
             toObjects(parseCSV(b)).forEach(r => {
@@ -374,11 +417,11 @@ async function loadAll() {
             });
             if (Object.keys(bells).length) state.bells = bells;
         } else {
-            state.bells = null; // листа нет — используем время из расписания и дефолтные звонки
+            state.bells = null;
         }
         state.changes = c ? toObjects(parseCSV(c)) : [];
         try {
-            localStorage.removeItem('schoolCache'); // удаляем кэш старой версии
+            localStorage.removeItem('schoolCache');
             localStorage.setItem('schoolCacheV2', JSON.stringify(state));
         } catch(e) {}
         render();
@@ -452,6 +495,111 @@ function buildLessons(cls) {
     return [...map.values()].sort((a, b) => a.num - b.num);
 }
 
+// Собирает все уроки дня с применёнными изменениями — основа сетки учителей
+function buildEffectiveLessons() {
+    const day = todayName().toLowerCase();
+    const list = [];
+    state.schedule.forEach(r => {
+        if (normDay(r['День']) !== day) return;
+        const num = parseInt(r['Урок']); if (!num) return;
+        list.push({
+            cls: normClass(r['Класс']), num: num,
+            subject: r['Предмет'] || '', cabinet: r['Кабинет'] || '',
+            teacher: (r['Учитель'] || '').trim(),
+            cancelled: false, replaced: false, isNew: false, note: ''
+        });
+    });
+    todayChanges().forEach(c => {
+        const num = parseInt(c['Урок']); if (!num) return;
+        const k = normClass(c['Класс']);
+        const action = (c['Действие'] || '').toLowerCase();
+        const targets = list.filter(l => l.num === num && (k === '' || k === 'ВСЕ' || l.cls === k));
+        if (action.includes('отмен')) {
+            targets.forEach(t => { t.cancelled = true; if (c['Комментарий']) t.note = c['Комментарий']; });
+        } else if (action.includes('замен') || action.includes('перенос')) {
+            if (targets.length) {
+                targets.forEach(t => {
+                    if (c['Новый предмет']) t.subject = c['Новый предмет'];
+                    if (c['Кабинет']) t.cabinet = c['Кабинет'];
+                    if (c['Новый учитель']) t.teacher = c['Новый учитель'].trim();
+                    t.replaced = true;
+                    if (c['Комментарий']) t.note = c['Комментарий'];
+                });
+            } else if (c['Новый учитель'] && c['Новый предмет']) {
+                // Урок добавлен заново (его не было в расписании)
+                list.push({
+                    cls: k, num: num, subject: c['Новый предмет'], cabinet: c['Кабинet'] ? c['Кабинет'] : (c['Кабинет'] || ''),
+                    teacher: c['Новый учитель'].trim(),
+                    cancelled: false, replaced: false, isNew: true, note: c['Комментарий'] || ''
+                });
+            }
+        }
+    });
+    return list;
+}
+
+function renderTeachersView() {
+    const grid = document.getElementById('teacher-grid');
+    if (!state.schedule.length) {
+        grid.innerHTML = '<div style="text-align:center;padding:40px;color:#9ca3af;">Данные ещё не загружены</div>';
+        return;
+    }
+    if (!state.schedule.some(r => (r['Учитель'] || '').trim())) {
+        grid.innerHTML = '<div style="text-align:center;padding:40px;color:#9ca3af;">В листе «Расписание» нет колонки «Учитель» — добавьте её в таблице, и сетка появится.</div>';
+        return;
+    }
+    const lessons = buildEffectiveLessons();
+    if (!lessons.length) {
+        grid.innerHTML = '<div style="text-align:center;padding:40px;color:#9ca3af;">На ' + todayName().toLowerCase() + ' уроков нет</div>';
+        return;
+    }
+    const maxN = Math.max(...lessons.map(l => l.num));
+    // Учителя: из расписания + из изменений (новые учителя замен)
+    const teacherSet = new Set();
+    lessons.forEach(l => { if (l.teacher) teacherSet.add(l.teacher); });
+    const teachers = [...teacherSet].sort((a, b) => a.localeCompare(b, 'ru'));
+    const onlyChanged = document.getElementById('only-changed').checked;
+
+    // Подсветка текущего столбца
+    const info = getStatusInfo();
+    const nowNum = info.state === 'lesson' ? info.lesson.n : null;
+
+    let head = '<div class="th-num">Учитель</div>';
+    let rowsHtml = '';
+    for (let n = 1; n <= maxN; n++) {
+        const t = bell(n);
+        head += '<th' + (n === nowNum ? ' class="now-col"' : '') + '><span class="th-num">' + n + '</span><span class="th-time">' + esc(t[0]) + '–' + esc(t[1]) + '</span></th>';
+    }
+    teachers.forEach(tn => {
+        const mine = lessons.filter(l => l.teacher === tn);
+        if (!mine.length) return;
+        const hasChange = mine.some(l => l.replaced || l.cancelled || l.isNew);
+        if (onlyChanged && !hasChange) return;
+        let cells = '';
+        for (let n = 1; n <= maxN; n++) {
+            const here = mine.filter(l => l.num === n);
+            if (!here.length) { cells += '<td class="free">—</td>'; continue; }
+            const l = here[0];
+            let cellCls = 'td';
+            if (l.cancelled) cellCls += ' tcell-cancelled';
+            else if (l.isNew) cellCls += ' tcell-new';
+            else if (l.replaced) cellCls += ' tcell-changed';
+            if (n === nowNum && !l.cancelled) cellCls += ' now-col';
+            let inner = '<div class="tclass">' + esc(l.cls) + '</div>'
+                + '<div class="tsubj">' + esc(l.subject || '—') + '</div>'
+                + (l.cabinet ? '<div class="tcab">' + esc(l.cabinet) + '</div>' : '');
+            if (l.cancelled) inner += '<span class="chip chip-cancel">Снят</span>';
+            else if (l.isNew) inner += '<span class="chip chip-new">Новый</span>';
+            else if (l.replaced) inner += '<span class="chip chip-replace">Изменён</span>';
+            if (l.note) inner += '<div class="tnote">' + esc(l.note) + '</div>';
+            cells += '<td class="' + cellCls.trim() + '">' + inner + '</td>';
+        }
+        rowsHtml += '<tr><td class="teacher-name">' + esc(tn) + '</td>' + cells + '</tr>';
+    });
+    grid.innerHTML = '<table class="teacher-grid"><thead><tr><th style="text-align:left;">' + head + '</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
+        + (onlyChanged && !rowsHtml ? '<div style="text-align:center;padding:24px;color:#9ca3af;">Изменённых учителей на сегодня нет</div>' : '');
+}
+
 function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
 
 function renderSchedule(cls) {
@@ -518,6 +666,7 @@ function renderChangesView() {
 function render() {
     if (state.currentClass) renderSchedule(state.currentClass);
     renderChangesView();
+    if (state.view === 'teachers') renderTeachersView();
     updateBadge();
     updateTimer();
 }
@@ -534,10 +683,14 @@ function showView(v) {
     state.view = v;
     document.getElementById('schedule-container').style.display = v === 'schedule' ? '' : 'none';
     document.getElementById('changes-container').style.display = v === 'changes' ? '' : 'none';
+    document.getElementById('teachers-container').style.display = v === 'teachers' ? '' : 'none';
     document.getElementById('nav-schedule').classList.toggle('active', v === 'schedule');
     document.getElementById('nav-changes').classList.toggle('active', v === 'changes');
-    document.getElementById('view-title').textContent = v === 'changes' ? 'Изменения на сегодня' :
-        (state.currentClass ? state.currentClass + ' класс • ' + todayName().toLowerCase() : 'Привет! Отличной учёбы!');
+    document.getElementById('nav-teachers').classList.toggle('active', v === 'teachers');
+    document.getElementById('view-title').textContent = v === 'changes' ? 'Изменения на сегодня'
+        : v === 'teachers' ? 'Сетка учителей • ' + todayName().toLowerCase()
+        : (state.currentClass ? state.currentClass + ' класс • ' + todayName().toLowerCase() : 'Привет! Отличной учёбы!');
+    if (v === 'teachers') renderTeachersView();
 }
 
 function updateBadge() {
@@ -554,8 +707,6 @@ function toMin(t) {
 }
 function nowMinutes() { const n = new Date(); return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; }
 
-// Расписание звонков строится из листа «Расписание» за сегодня,
-// а для уроков, которых в нём нет, — из дефолтных звонков.
 function bellTimes() {
     const times = {};
     state.schedule.forEach(r => {
@@ -642,6 +793,8 @@ function updateClock() {
     document.getElementById('clock-status').textContent = 'Сейчас: ' + statusText(getStatusInfo());
     updateTimer();
 }
+
+document.getElementById('only-changed').addEventListener('change', renderTeachersView);
 
 updateClock();
 setInterval(updateClock, 1000);
